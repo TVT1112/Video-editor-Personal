@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tom — Video Editor for Businesses &amp; Creators</title>
+  <link id="favicon" rel="icon" href="Image/avartar.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <style>html { background: #0A0C0F; color-scheme: dark; }</style>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Bricolage Grotesque', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: { 950: '#0A0C0F', 900: '#0F1216', 800: '#151921', 700: '#1C212A', 600: '#272D38' },
+            mist: { 100: '#E8EAED', 300: '#B6BCC6', 400: '#919AA6', 500: '#7A8290' },
+            signal: '#34D399',
+            scope: '#38BDF8',
+          },
+        },
+      },
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer base {
+      body {
+        @apply bg-ink-950 text-mist-100 font-sans antialiased overflow-x-hidden relative;
+        background-image:
+          radial-gradient(62% 500px at 50% 0%, rgba(56,189,248,.16), transparent 74%),
+          radial-gradient(50% 420px at 78% 12%, rgba(52,211,153,.12), transparent 76%),
+          radial-gradient(48% 390px at 20% 22%, rgba(56,189,248,.10), transparent 76%);
+        background-repeat: no-repeat;
+      }
+      h1, h2, h3, h4 { @apply font-display; }
+      ::selection { background: rgba(52,211,153,.32); }
+      :focus-visible { outline: 2px solid #38BDF8; outline-offset: 3px; }
+      select { color-scheme: dark; }
+    }
+    @layer components {
+      .wrap { @apply max-w-6xl mx-auto px-5 sm:px-8 relative z-10; }
+      .wrap-wide { @apply max-w-[92rem] mx-auto px-5 sm:px-8 relative z-10; }
+      .hair { border-color: rgba(255,255,255,.07); }
+      .panel { @apply bg-ink-900/90 border border-white/[0.08] rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,.38)]; }
+      .h2 { @apply text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05]; }
+      .chip { @apply font-mono text-[11px] leading-none px-2.5 py-1.5 rounded-md bg-ink-950/85 text-mist-300 border border-white/10; }
+
+      .step-card { position: relative; padding: 28px; border-radius: 1rem; border: 1px solid rgba(255,255,255,.08);
+        background: linear-gradient(180deg, rgba(28,33,42,.55) 0%, rgba(15,18,22,.96) 62%);
+        box-shadow: 0 12px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.05);
+        transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+      .step-card::before { content: ""; position: absolute; top: -1px; left: 28px; right: 28px; height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(52,211,153,.9), rgba(56,189,248,.7), transparent);
+        opacity: .35; transition: opacity .3s ease; }
+      .step-card:hover { transform: translateY(-5px); border-color: rgba(52,211,153,.38);
+        box-shadow: 0 20px 48px rgba(0,0,0,.5), 0 0 32px rgba(52,211,153,.14), inset 0 1px 0 rgba(255,255,255,.07); }
+      .step-card:hover::before { opacity: 1; }
+      .step-card:not(:last-child)::after { content: ""; position: absolute; left: 47px; top: 100%; width: 2px; height: 20px;
+        background: linear-gradient(180deg, rgba(52,211,153,.6), rgba(56,189,248,.3)); }
+      @media (min-width: 768px) { .step-card:not(:last-child)::after { display: none; } }
+      @media (min-width: 1024px) { .step-card:not(:last-child)::after { display: block; left: 100%; top: 47px; width: 20px; height: 2px;
+        background: linear-gradient(90deg, rgba(52,211,153,.6), rgba(56,189,248,.3)); } }
+      .step-node { height: 40px; padding: 0 14px 0 12px; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px; position: relative; z-index: 1;
+        font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .8125rem; font-weight: 600; letter-spacing: .04em; color: #34D399;
+        background: #0F1216; border: 1px solid rgba(52,211,153,.4); box-shadow: 0 0 0 4px rgba(52,211,153,.06), 0 0 16px rgba(52,211,153,.18); }
+      .step-node svg { width: 16px; height: 16px; flex-shrink: 0; }
+      .step-node i { display: block; width: 1px; height: 14px; background: rgba(52,211,153,.35); }
+      .step-card--final { background: linear-gradient(180deg, rgba(52,211,153,.10) 0%, rgba(15,18,22,.96) 62%); border-color: rgba(52,211,153,.28); }
+      .step-card--final .step-node { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.55); }
+      .step-card--final::before { opacity: .9; }
+
+      .ambient-glow {
+        @apply pointer-events-none absolute rounded-full -z-0;
+        scale: 1.4;
+        -webkit-mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
+        mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
+      }
+
+      .section-seam {
+        position: relative;
+        height: 1px;
+        width: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255,255,255,.05) 18%,
+          rgba(56,189,248,.22) 45%,
+          rgba(52,211,153,.22) 55%,
+          rgba(255,255,255,.05) 82%,
+          transparent 100%
+        );
+      }
+      .section-seam::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 220px;
+        height: 18px;
+        border-radius: 9999px;
+        background: radial-gradient(ellipse at center, rgba(56,189,248,.16) 0%, rgba(52,211,153,.11) 50%, transparent 76%);
+        pointer-events: none;
+      }
+      .section-seam-subtle {
+        position: relative;
+        height: 1px;
+        width: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255,255,255,.05) 20%,
+          rgba(56,189,248,.11) 47%,
+          rgba(52,211,153,.11) 53%,
+          rgba(255,255,255,.05) 80%,
+          transparent 100%
+        );
+      }
+      .seam-node {
+        @apply flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink-950/90 border border-white/[0.08] shadow-[0_0_16px_rgba(0,0,0,.55)];
+      }
+
+      .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors cursor-pointer; }
+      .btn-primary { @apply btn bg-signal text-ink-950 hover:bg-emerald-300 shadow-[0_0_26px_rgba(52,211,153,.30)]; }
+      .btn-ghost { @apply btn border border-white/[0.14] text-mist-100 hover:bg-white/[0.06] hover:border-white/25; }
+
+      .seg { @apply inline-flex p-1 gap-1 rounded-full bg-ink-900 border border-white/[0.08]; }
+      .seg button { @apply px-4 py-2 rounded-full text-sm font-medium text-mist-400 hover:text-mist-100 transition-colors cursor-pointer; }
+      .seg button[aria-pressed=true] { @apply bg-ink-600 text-mist-100 shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)]; }
+
+      .field { @apply w-full rounded-lg bg-ink-950 border border-white/10 px-4 py-3 text-sm text-mist-100 placeholder:text-mist-500 transition-colors focus:outline-none focus:border-signal/60 focus:ring-1 focus:ring-signal/40; }
+      .pill { @apply rounded-full px-4 py-2 text-[13px] font-medium border border-white/10 text-mist-300 bg-ink-950 hover:text-mist-100 hover:border-white/20 transition-colors cursor-pointer; }
+      .pill[aria-pressed=true] { @apply border-signal/60 bg-signal/15 text-signal; }
+    }
+
+    .bg-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0C0F; }
+    ::-webkit-scrollbar-thumb { background: #272D38; border-radius: 4px; }
+
+    @keyframes rec { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+    .rec-dot { animation: rec 1.8s infinite ease-in-out; }
+
+    .text-grad {
+      background: linear-gradient(135deg, #38BDF8 0%, #34D399 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      filter: drop-shadow(0 0 15px rgba(56,189,248,.36)) drop-shadow(0 0 28px rgba(52,211,153,.22));
+    }
+
+    html { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar { display: none; }
+    #pageRuler { position: fixed; top: 0; right: 0; bottom: 0; width: 20px; z-index: 45; cursor: grab; touch-action: none;
+      background: rgba(10,12,15,.55); border-left: 1px solid rgba(255,255,255,.07);
+      background-repeat: repeat-y; background-position: 100% 0, 100% 0; background-size: 80% 96px, 45% 12px;
+      background-image: linear-gradient(180deg, rgba(255,255,255,.28) 1px, transparent 1px), linear-gradient(180deg, rgba(255,255,255,.12) 1px, transparent 1px); }
+    #pageRuler:active { cursor: grabbing; }
+    .playhead { position: absolute; left: -6px; right: 0; top: 0; height: 1px; background: #38BDF8; box-shadow: 0 0 12px rgba(56,189,248,.7); will-change: transform; pointer-events: none; }
+    .playhead::before { content: ''; position: absolute; left: 0; top: -4px; border: 4.5px solid transparent; border-left: 7px solid #38BDF8; border-right: 0; }
+
+    .marquee-viewport {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 1.25rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
+    }
+    .marquee-viewport::-webkit-scrollbar { display: none; }
+    .marquee-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.75rem;
+      width: max-content;
+      padding: 0.25rem 0.75rem;
+    }
+
+    .reviews-viewport {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 1.25rem;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
+    }
+    .reviews-viewport:active { cursor: grabbing; }
+    .reviews-viewport::-webkit-scrollbar { display: none; }
+    .reviews-track {
+      display: flex;
+      align-items: stretch;
+      gap: 1.5rem;
+      width: max-content;
+      padding: 0.25rem 0.75rem;
+    }
+    .review-card {
+      @apply shrink-0 w-[340px] sm:w-[410px] lg:w-[440px] p-7 sm:p-8 flex flex-col justify-between gap-6 transition-colors hover:border-white/[0.16];
+    }
+
+    .card {
+      @apply shrink-0 rounded-2xl overflow-hidden border border-white/[0.09] bg-ink-900 cursor-pointer transition-colors hover:border-signal/60 hover:shadow-[0_0_24px_rgba(52,211,153,.16)] focus-visible:border-scope;
+    }
+    .card-long {
+      width: clamp(380px, 44vw, 660px);
+    }
+    .card-short {
+      width: clamp(230px, 24vw, 330px);
+    }
+    .card-play { transition: transform .25s ease; }
+
+    .calendly-inline-widget {
+      min-width: 320px;
+      height: 680px;
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      .calendly-inline-widget {
+        height: 740px;
+      }
+    }
+
+    .faq-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+    .faq-a > div { overflow: hidden; }
+    .faq-item.is-open .faq-a { grid-template-rows: 1fr; }
+    .faq-icon { position: relative; width: 14px; height: 14px; flex: none; }
+    .faq-icon::before, .faq-icon::after { content: ''; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: #7A8290; transition: transform .3s ease, background .3s; }
+    .faq-icon::after { transform: rotate(90deg); }
+    .faq-item.is-open .faq-icon::after { transform: rotate(0); }
+    .faq-item.is-open .faq-icon::before, .faq-item.is-open .faq-icon::after { background: #34D399; }
+    .faq-a strong { @apply text-mist-100 font-medium; }
+
+    #toast { transform: translateY(16px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
+    #toast.show { transform: none; opacity: 1; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" class="absolute" aria-hidden="true"><symbol id="star" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></symbol></svg>
+  <div class="fixed inset-0 bg-noise pointer-events-none -z-10" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 bg-ink-950/90 backdrop-blur-md border-b hair">
+    <div class="wrap h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 font-display font-semibold text-lg tracking-tight">
+        <img src="Image/avartar.jpg" width="32" height="32" decoding="async"
+          data-fallback-ext="png,jpeg,webp"
+          onerror="handleAvatarError(this, 'https://placehold.co/80x80/151921/E8EAED?text=T');"
+          alt="" class="w-8 h-8 rounded-full object-cover object-top ring-1 ring-white/15 shrink-0" />
+        <span>Tom</span>
+      </a>
+      <nav class="flex items-center gap-1">
+        <a href="#work" class="hidden sm:inline-block px-3 py-2 rounded-full text-sm text-mist-400 hover:text-mist-100 transition-colors">Selected Work</a>
+        <a href="#reviews" class="hidden sm:inline-block px-3 py-2 rounded-full text-sm text-mist-400 hover:text-mist-100 transition-colors">Reviews</a>
+        <a href="#workflow" class="hidden md:inline-block px-3 py-2 rounded-full text-sm text-mist-400 hover:text-mist-100 transition-colors">Workflow</a>
+        <a href="#about" class="hidden sm:inline-block px-3 py-2 rounded-full text-sm text-mist-400 hover:text-mist-100 transition-colors">About</a>
+        <a href="#faq" class="hidden md:inline-block px-3 py-2 rounded-full text-sm text-mist-400 hover:text-mist-100 transition-colors">FAQ</a>
+        <a href="#contact" class="ml-2 px-4 py-2 rounded-full border border-signal/50 text-signal text-sm font-medium hover:bg-signal/15 transition-colors">Get in touch</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="pageRuler" aria-hidden="true"><div class="playhead"></div></div>
+
+  <main>
+  <!-- Unified canvas for the first 2 sections (Hero + Selected work) with richer glow -->
+  <div class="relative overflow-hidden">
+    <div class="ambient-glow w-[560px] h-[340px] bg-scope/18 -top-20 left-1/2 -translate-x-1/2" aria-hidden="true"></div>
+    <div class="ambient-glow w-[420px] h-[280px] bg-signal/14 top-14 right-[12%]" aria-hidden="true"></div>
+    <div class="ambient-glow w-[580px] h-[360px] bg-scope/18 top-[640px] left-[12%]" aria-hidden="true"></div>
+    <div class="ambient-glow w-[540px] h-[340px] bg-signal/16 top-[800px] right-[12%]" aria-hidden="true"></div>
+
+    <!-- Section 1: Hero -->
+    <section class="relative">
+      <div class="wrap pt-16 sm:pt-24 pb-20 sm:pb-24 text-center flex flex-col items-center">
+        <p class="inline-flex items-center gap-2 text-[13px] text-mist-300 bg-ink-900 border border-signal/25 shadow-[0_0_22px_rgba(52,211,153,.14)] rounded-full pl-3 pr-4 py-1.5 mb-8">
+          <span class="w-1.5 h-1.5 rounded-full bg-signal rec-dot"></span>Available for select projects
+        </p>
+        <h1 class="text-[2.5rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-[-0.035em] max-w-4xl text-balance">
+          Edits that hold attention <span class="text-grad">until the very last frame.</span>
+        </h1>
+        <p class="text-mist-400 text-base sm:text-lg max-w-xl leading-relaxed mt-6">
+          I turn raw footage into clear, engaging stories that respect your audience’s time.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-9">
+          <a href="#contact" class="btn-primary px-7 py-3.5">Start a project</a>
+          <a href="#work" class="btn-ghost px-7 py-3.5">Browse work</a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3.5 mt-10">
+          <div id="heroAvatars" class="flex -space-x-2.5" aria-hidden="true"></div>
+          <div class="flex items-center gap-2 text-sm text-mist-400">
+            <div class="flex gap-0.5 text-amber-400" role="img" aria-label="5 out of 5 stars">
+              <svg class="w-4 h-4 fill-current"><use href="#star"/></svg><svg class="w-4 h-4 fill-current"><use href="#star"/></svg><svg class="w-4 h-4 fill-current"><use href="#star"/></svg><svg class="w-4 h-4 fill-current"><use href="#star"/></svg><svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+            </div>
+            <p><strong class="font-semibold text-mist-100">5.0 out of 5.0</strong> from 45+ clients</p>
+          </div>
+        </div>
+
+        <div class="panel w-full max-w-3xl mt-12 grid sm:grid-cols-3 gap-px bg-white/[0.08] overflow-hidden shadow-[0_0_48px_rgba(56,189,248,.11)]">
+          <div class="bg-ink-900 px-6 py-5">
+            <p class="font-mono text-[11px] text-mist-500">Engagement</p>
+            <p class="font-display text-3xl font-semibold tracking-tight mt-1.5 text-scope">+35%</p>
+            <p class="text-sm text-mist-400 mt-0.5">Avg. watch time</p>
+          </div>
+          <div class="bg-ink-900 px-6 py-5">
+            <p class="font-mono text-[11px] text-mist-500">Conversions</p>
+            <p class="font-display text-3xl font-semibold tracking-tight mt-1.5 text-signal">+20%</p>
+            <p class="text-sm text-mist-400 mt-0.5">Avg. conversion lift</p>
+          </div>
+          <div class="bg-ink-900 px-6 py-5">
+            <p class="font-mono text-[11px] text-mist-500">Satisfaction</p>
+            <p class="font-display text-3xl font-semibold tracking-tight mt-1.5 text-mist-100">95%+</p>
+            <p class="text-sm text-mist-400 mt-0.5">Happy clients</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seam 1: Hero → Selected work -->
+    <div class="wrap" aria-hidden="true">
+      <div class="relative flex items-center justify-center">
+        <div class="section-seam"></div>
+        <div class="absolute seam-node">
+          <span class="w-1.5 h-1.5 rounded-full bg-scope"></span>
+          <span class="w-1 h-1 rounded-full bg-white/30"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-signal"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Selected work -->
+    <section id="work" class="relative pt-20 pb-20 sm:pt-24 sm:pb-28 scroll-mt-16">
+      <div class="wrap">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <h2 class="h2">Selected work</h2>
+            <p id="workCount" class="mt-3 font-mono text-xs text-mist-400" aria-live="polite"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="toggleMarqueeBtn" aria-pressed="false"
+              class="px-3.5 py-2 rounded-full bg-ink-900 border border-white/[0.09] hover:border-white/20 text-xs font-mono text-mist-300 hover:text-mist-100 flex items-center gap-2 transition-colors cursor-pointer">
+              <span id="marqueeStatusDot" class="w-1.5 h-1.5 rounded-full bg-signal"></span>
+              <span id="marqueeToggleText">Pause glide</span>
+            </button>
+            <div class="seg" id="filterContainer" role="group" aria-label="Filter by format">
+              <button type="button" class="filter-btn" data-filter="long-form" aria-pressed="true">Long-form</button>
+              <button type="button" class="filter-btn" data-filter="short-form" aria-pressed="false">Short-form</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap-wide">
+        <div id="marqueeViewport" class="marquee-viewport" aria-label="Scrolling video showcase">
+          <div id="marqueeTrack" class="marquee-track"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Seam 2: Selected work → Client reviews -->
+  <div class="wrap" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="section-seam-subtle"></div>
+      <div class="absolute seam-node">
+        <span class="w-1.5 h-1.5 rounded-full bg-signal/80"></span>
+        <span class="w-1 h-1 rounded-full bg-white/25"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-scope/80"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Client reviews -->
+  <section id="reviews" class="relative py-20 sm:py-28 bg-ink-900/35 scroll-mt-16 overflow-hidden">
+    <div class="ambient-glow w-[380px] h-[220px] bg-signal/[0.05] top-12 left-1/2 -translate-x-1/2" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="mb-10">
+        <h2 class="h2">What clients say</h2>
+        <p class="text-mist-400 mt-4 max-w-xl">Verified 5-star reviews from creators and businesses on pacing, quality, and turnaround.</p>
+      </div>
+    </div>
+
+    <div class="wrap-wide">
+      <div id="reviewsViewport" class="reviews-viewport" aria-label="Scrolling client reviews">
+        <div id="reviewsTrack" class="reviews-track"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seam 3: Reviews → Workflow -->
+  <div class="wrap" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="section-seam-subtle"></div>
+      <div class="absolute seam-node">
+        <span class="w-1.5 h-1.5 rounded-full bg-scope/70"></span>
+        <span class="w-1 h-1 rounded-full bg-white/25"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-signal/70"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Workflow -->
+  <section id="workflow" class="relative py-20 sm:py-28 bg-ink-900/50 scroll-mt-16 overflow-hidden">
+    <div class="ambient-glow w-[420px] h-[240px] bg-scope/[0.07] top-10 right-[14%]" aria-hidden="true"></div>
+    <div class="ambient-glow w-[380px] h-[220px] bg-signal/[0.06] bottom-6 left-[8%]" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <h2 class="h2 max-w-2xl mb-14">How a project moves from raw files to final cut</h2>
+      <ol class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+        <li class="step-card">
+          <div class="flex items-center justify-between">
+            <span class="step-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><i aria-hidden="true"></i>01</span>
+            <span class="font-mono text-[11px] text-mist-400">Day 1</span>
+          </div>
+          <h3 class="text-xl font-semibold mt-8 mb-3 tracking-tight">Footage &amp; brief</h3>
+          <p class="text-[15px] text-mist-400 leading-relaxed">Share your raw footage link, reference style and notes. I align on goal, tone, emotions and target length before cutting.</p>
+        </li>
+        <li class="step-card">
+          <div class="flex items-center justify-between">
+            <span class="step-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></svg><i aria-hidden="true"></i>02</span>
+            <span class="font-mono text-[11px] text-mist-400">Rough cut</span>
+          </div>
+          <h3 class="text-xl font-semibold mt-8 mb-3 tracking-tight">Story &amp; pacing</h3>
+          <p class="text-[15px] text-mist-400 leading-relaxed">Assembling the core narrative, trimming dead air, and locking the rhythm so the message flows naturally.</p>
+        </li>
+        <li class="step-card">
+          <div class="flex items-center justify-between">
+            <span class="step-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><i aria-hidden="true"></i>03</span>
+            <span class="font-mono text-[11px] text-mist-400">Polish</span>
+          </div>
+          <h3 class="text-xl font-semibold mt-8 mb-3 tracking-tight">Motion, color &amp; sound</h3>
+          <p class="text-[15px] text-mist-400 leading-relaxed">Adding clean typography callouts, balancing audio levels, and applying natural color correction.</p>
+        </li>
+        <li class="step-card step-card--final">
+          <div class="flex items-center justify-between">
+            <span class="step-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg><i aria-hidden="true"></i>04</span>
+            <span class="font-mono text-[11px] text-mist-400">Delivery</span>
+          </div>
+          <h3 class="text-xl font-semibold mt-8 mb-3 tracking-tight">Review &amp; master export</h3>
+          <p class="text-[15px] text-mist-400 leading-relaxed">Time-stamped revisions handled quickly, followed by organized 4K/1080p exports ready to publish.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Seam 4: Workflow → About -->
+  <div class="wrap" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="section-seam-subtle"></div>
+      <div class="absolute seam-node">
+        <span class="w-1.5 h-1.5 rounded-full bg-signal/70"></span>
+        <span class="w-1 h-1 rounded-full bg-white/25"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-scope/70"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 5: About -->
+  <section id="about" class="relative py-20 sm:py-28 scroll-mt-16 overflow-hidden">
+    <div class="ambient-glow w-[340px] h-[220px] bg-scope/[0.045] top-16 left-[14%]" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-[340px] aspect-[4/5] rounded-xl overflow-hidden border border-white/10 bg-ink-800 shadow-[0_18px_45px_rgba(0,0,0,.48)]">
+            <img id="tomPortraitImg" src="Image/avartar.jpg" loading="lazy" decoding="async"
+              data-fallback-ext="png,jpeg,webp"
+              onerror="handleAvatarError(this, 'https://placehold.co/680x850/151921/E8EAED?text=Tom+%7C+Portrait');"
+              alt="Tom, video editor" class="w-full h-full object-cover object-top" />
+            <div class="absolute bottom-3 inset-x-3 rounded-lg bg-ink-950/90 border border-white/10 px-3.5 py-2.5 flex items-center justify-between">
+              <div>
+                <p class="font-display font-semibold text-sm">Tom</p>
+                <p class="font-mono text-[11px] text-mist-400">Video editor, 3+ years</p>
+              </div>
+              <span class="font-mono text-[11px] text-scope">Worldwide</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <p class="font-mono text-xs text-scope mb-2.5">About Tom</p>
+          <h2 class="h2 mb-6">I build for<br>emotion and retention</h2>
+
+          <div class="max-w-xl space-y-5">
+            <div class="space-y-3.5 text-[15.5px] text-mist-300 leading-relaxed">
+              <p>I’m <strong class="font-semibold text-mist-100">Tom</strong> (Tuan to my Vietnamese clients), a video editor partnering with businesses and creators worldwide.</p>
+              <p>Over 3+ years of cutting, I’ve focused on how viewers actually watch—shaping sharp hooks, clear story beats, and pacing that keeps people invested from start to finish.</p>
+            </div>
+
+            <blockquote class="border-l-2 border-signal pl-5 py-0.5 text-mist-100 text-[16.5px] leading-relaxed">
+              “In every story, however it’s told, the emotion has to be felt. Every sound effect, pacing choice, cut, and graphic has one job: hold attention.”
+            </blockquote>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 text-xs font-mono">
+              <span class="inline-flex items-center gap-2 text-mist-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-signal"></span>
+                <span class="text-signal font-medium">Fiverr</span>
+                <span class="text-mist-500">·</span>
+                <span class="text-mist-300">45 ratings</span>
+                <span class="text-amber-400">5.0 ★</span>
+              </span>
+              <span class="text-white/15" aria-hidden="true">·</span>
+              <a href="https://www.fiverr.com/thaivantuan" target="_blank" rel="noopener noreferrer"
+                class="text-mist-300 hover:text-signal transition-colors">
+                Fiverr Profile ↗
+              </a>
+            </div>
+
+            <div class="rounded-2xl bg-ink-900/75 border border-white/[0.08] px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-7">
+                <div>
+                  <p class="font-mono text-[11px] text-mist-500">Experience</p>
+                  <p class="font-display font-medium text-mist-100 mt-1">3+ years cutting</p>
+                </div>
+                <div>
+                  <p class="font-mono text-[11px] text-mist-500">Partners</p>
+                  <p class="font-display font-medium text-mist-100 mt-1">Businesses &amp; creators</p>
+                </div>
+              </div>
+
+              <a href="#contact" class="text-sm font-medium text-signal hover:text-emerald-300 transition-colors">
+                Work with Tom →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seam 5: About → Contact -->
+  <div class="wrap" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="section-seam-subtle"></div>
+      <div class="absolute seam-node">
+        <span class="w-1.5 h-1.5 rounded-full bg-scope/70"></span>
+        <span class="w-1 h-1 rounded-full bg-white/25"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-signal/70"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 6: Booking & inquiry -->
+  <section id="contact" class="relative py-20 sm:py-28 bg-ink-900/50 scroll-mt-16 overflow-hidden">
+    <div class="ambient-glow w-[380px] h-[220px] bg-scope/[0.045] top-14 left-1/2 -translate-x-1/2" aria-hidden="true"></div>
+
+    <div class="wrap max-w-4xl">
+      <div class="text-center flex flex-col items-center mb-10">
+        <h2 class="h2 mb-4">Schedule your strategy call</h2>
+        <p class="text-mist-400 max-w-xl">Lock in your onboarding slot and review your channel retention plan directly with Tom.</p>
+        <div class="seg mt-8" role="group" aria-label="Contact method">
+          <button type="button" id="tabCalendarBtn" data-tab="calendar" aria-pressed="true">Book call on calendar</button>
+          <button type="button" id="tabInquiryBtn" data-tab="inquiry" aria-pressed="false">Send direct inquiry</button>
+        </div>
+      </div>
+
+      <div id="onboardingCalendarView" class="panel max-w-3xl mx-auto overflow-hidden">
+        <div class="px-5 sm:px-7 py-4 border-b hair bg-ink-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="relative shrink-0">
+              <img src="Image/avartar.jpg" width="44" height="44" loading="lazy" decoding="async"
+                data-fallback-ext="png,jpeg,webp"
+                onerror="handleAvatarError(this, 'https://placehold.co/96x96/151921/E8EAED?text=Tom');"
+                alt="Tom" class="w-11 h-11 rounded-full object-cover object-top ring-2 ring-white/10" />
+              <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-signal ring-2 ring-ink-800"></span>
+            </div>
+            <div>
+              <p class="font-display font-semibold">Tom <span class="font-sans font-normal text-sm text-mist-400">· Video editor &amp; retention strategist</span></p>
+              <p class="text-sm text-mist-400 mt-0.5">30-minute channel strategy call, 1-on-1 on Google Meet</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-mist-300">
+            <button type="button" id="calendlyResetBtn" title="Clear your selection and start over"
+              class="px-3 py-1.5 rounded-full border border-signal/40 text-signal bg-signal/5 hover:bg-signal/10 transition-colors cursor-pointer inline-flex items-center gap-1.5">
+              <svg id="calendlyResetIcon" class="w-3 h-3 transition-transform duration-500" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.07"/><path d="M2.5 2.5v3h3"/></svg>
+              Reset
+            </button>
+            <a href="https://calendly.com/thait7202/30min" target="_blank" rel="noopener noreferrer" onclick="return openCalendlyPopup(event);" class="px-3 py-1.5 rounded-full border hair bg-ink-950/60 hover:text-mist-100 transition-colors">Popup ↗</a>
+          </div>
+        </div>
+
+        <div class="bg-white relative">
+          <div class="calendly-inline-widget" data-processed="true">
+            <div id="calendlyPlaceholder" class="h-full grid place-items-center text-sm text-neutral-500">Loading scheduler…</div>
+          </div>
+        </div>
+
+        <div class="px-5 sm:px-7 py-3.5 border-t hair bg-ink-800/60 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-mist-400">
+          <span>Real-time calendar sync · Instant Google Meet invite</span>
+          <a href="https://calendly.com/thait7202/30min" target="_blank" rel="noopener noreferrer" class="hover:text-mist-100 transition-colors">Open in new tab ↗</a>
+        </div>
+      </div>
+
+      <div id="onboardingInquiryView" class="hidden max-w-3xl mx-auto">
+        <form id="inquiryForm" class="panel p-6 sm:p-10 space-y-6">
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label for="inquiryName" class="block text-sm font-medium mb-2">Name</label>
+              <input type="text" id="inquiryName" name="name" required placeholder="Your name" class="field" />
+            </div>
+            <div>
+              <label for="inquiryEmail" class="block text-sm font-medium mb-2">Email</label>
+              <input type="email" id="inquiryEmail" name="email" required placeholder="your.email@example.com" class="field" />
+            </div>
+          </div>
+          <div>
+            <span class="block text-sm font-medium mb-2.5">Video format</span>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" class="pill" data-group="format" aria-pressed="true">Long Form Video</button>
+              <button type="button" class="pill" data-group="format" aria-pressed="false">Short Form Reels</button>
+            </div>
+          </div>
+          <div>
+            <span class="block text-sm font-medium mb-2.5">Monthly budget</span>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" class="pill" data-group="budget" aria-pressed="false">&lt; $1,000</button>
+              <button type="button" class="pill" data-group="budget" aria-pressed="true">$1,000 - $2,500</button>
+              <button type="button" class="pill" data-group="budget" aria-pressed="false">&gt; $2,500</button>
+            </div>
+          </div>
+          <div>
+            <label for="inquiryNotes" class="block text-sm font-medium mb-2">Notes</label>
+            <textarea id="inquiryNotes" name="notes" rows="4" placeholder="Tell me about your channels, goals, or reference links..." class="field resize-none"></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full py-3.5">Submit project brief</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seam 6: Contact → FAQ -->
+  <div class="wrap" aria-hidden="true">
+    <div class="relative flex items-center justify-center">
+      <div class="section-seam-subtle"></div>
+      <div class="absolute seam-node">
+        <span class="w-1.5 h-1.5 rounded-full bg-signal/70"></span>
+        <span class="w-1 h-1 rounded-full bg-white/25"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-scope/70"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 7: FAQ -->
+  <section id="faq" class="relative py-20 sm:py-28 scroll-mt-16 overflow-hidden">
+    <div class="ambient-glow w-[340px] h-[200px] bg-signal/[0.04] top-12 left-[16%]" aria-hidden="true"></div>
+
+    <div class="wrap max-w-3xl">
+      <div class="mb-10">
+        <h2 class="h2">Straight answers before we start</h2>
+        <p class="text-mist-400 mt-4 max-w-xl">Everything you need to know about turnaround times, revisions, raw files, and how we work together.</p>
+      </div>
+      <div id="faqAccordion" class="border-t hair">
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q1" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a1"><span>What is your typical turnaround time?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a1" class="faq-a" role="region" aria-labelledby="faq-q1"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">For short-form clips (Reels, Shorts, TikToks), you get the first draft within <strong>24–48 hours</strong>. For long-form YouTube videos or brand stories (8–20 minutes), expect a rough cut in <strong>3–5 business days</strong> depending on footage length and motion graphic complexity.</p></div></div>
+        </div>
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q2" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a2"><span>How do revisions work if I want changes?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a2" class="faq-a" role="region" aria-labelledby="faq-q2"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">Every edit includes <strong>2 rounds of structured revisions</strong> via ClickUp (or Frame.io) so you can leave frame-accurate comments directly on the video. Most tweaks are turned around within 24 hours. My goal is to nail the pacing on the first draft so revisions stay minor and stress-free.</p></div></div>
+        </div>
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q3" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a3"><span>How do I send raw footage, and what do you need from me?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a3" class="faq-a" role="region" aria-labelledby="faq-q3"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">Simply drop your raw camera files, screen recordings, or B-roll into a shared <strong>Google Drive</strong> or <strong>Dropbox</strong> folder. Along with the link, send 1–2 reference videos you like and a quick note on your target audience—I handle the story structure, music licensing, sound design, and color from there.</p></div></div>
+        </div>
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q4" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a4"><span>Can we start with a single test video before a monthly retainer?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a4" class="faq-a" role="region" aria-labelledby="faq-q4"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">Absolutely. Most of my long-term partners started with <strong>one paid trial edit</strong> first. It lets you experience my pacing, communication, and reliability firsthand with zero long-term commitment before deciding on a monthly package.</p></div></div>
+        </div>
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q5" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a5"><span>What time zones do you work with?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a5" class="faq-a" role="region" aria-labelledby="faq-q5"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">I partner with founders and creators across the <strong>US, UK, Europe, Australia, and Asia</strong>. In fact, the time difference works in your favor—you can upload footage at the end of your workday and wake up to a fresh cut ready for review.</p></div></div>
+        </div>
+        <div class="faq-item border-b hair">
+          <h3><button type="button" id="faq-q6" class="faq-q w-full flex items-center justify-between gap-6 py-5 text-left cursor-pointer font-sans text-[17px] font-medium tracking-normal hover:text-signal transition-colors" aria-expanded="false" aria-controls="faq-a6"><span>Do I get the project source files and licensed music?</span><span class="faq-icon" aria-hidden="true"></span></button></h3>
+          <div id="faq-a6" class="faq-a" role="region" aria-labelledby="faq-q6"><div><p class="pb-6 pr-10 text-[15px] text-mist-400 leading-relaxed max-w-prose">Yes. Every final delivery includes copyright-safe licensed music and SFX cleared for YouTube monetization and paid ads, plus clean 4K/1080p masters. Premiere Pro and After Effects project files are also available upon request.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer class="border-t hair bg-ink-950 py-8">
+    <div class="wrap flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-mist-500">
+      <div class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-signal"></span><span>© 2026 Tom — Video editing for businesses &amp; creators</span></div>
+      <div class="flex items-center gap-3">
+        <a href="https://x.com/thait2710" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X"
+          class="w-9 h-9 rounded-full border border-white/10 bg-ink-900/80 text-mist-400 hover:text-mist-100 hover:border-signal/50 grid place-items-center transition-colors">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/tom_emotioneditor/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"
+          class="w-9 h-9 rounded-full border border-white/10 bg-ink-900/80 text-mist-400 hover:text-mist-100 hover:border-signal/50 grid place-items-center transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- YouTube Video modal -->
+  <div id="videoModal" class="hidden fixed inset-0 z-50 bg-ink-950/95 items-center justify-center p-4 sm:p-6">
+    <div id="modalDialog" role="dialog" aria-modal="true" aria-label="Video player" tabindex="-1"
+      class="relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none">
+      <button type="button" id="modalClose"
+        class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 text-white/85 hover:text-white grid place-items-center transition-colors cursor-pointer"
+        aria-label="Close player">✕</button>
+      <div id="modalPlayerHost" class="w-full h-full"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" class="fixed bottom-6 right-6 z-[60] bg-ink-800 border border-signal/40 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm">
+    <span class="w-2 h-2 rounded-full bg-signal"></span><span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xvkaeqzg';
+    const CALENDLY_URL = 'https://calendly.com/thait7202/30min?hide_gdpr_banner=1&hide_event_type_details=1';
+
+    let calendlyReady, calendlyMount;
+    function loadCalendly() {
+      calendlyReady ??= new Promise((resolve, reject) => {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://assets.calendly.com/assets/external/widget.css';
+        const js = document.createElement('script');
+        js.src = 'https://assets.calendly.com/assets/external/widget.js';
+        js.async = true;
+        js.onload = resolve;
+        js.onerror = () => { calendlyReady = null; reject(new Error('Calendly failed to load')); };
+        document.head.append(css, js);
+      });
+      return calendlyReady;
+    }
+    function mountCalendly() {
+      calendlyMount ??= loadCalendly().then(() => {
+        const host = document.querySelector('.calendly-inline-widget');
+        host.innerHTML = '';
+        window.Calendly.initInlineWidget({ url: CALENDLY_URL, parentElement: host });
+      }).catch(err => { calendlyMount = null; throw err; });
+      return calendlyMount;
+    }
+    function openCalendlyPopup(e) {
+      e?.preventDefault();
+      loadCalendly()
+        .then(() => window.Calendly.initPopupWidget({ url: CALENDLY_URL }))
+        .catch(() => window.open(CALENDLY_URL, '_blank', 'noopener'));
+      return false;
+    }
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function extractYouTubeId(url) {
+      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|watch\?v=))([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function getInitials(name) {
+      const clean = (name || 'CL').trim();
+      const parts = clean.split(/[\s._-]+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 2).toUpperCase();
+    }
+
+    function getDefaultAvatarUrl(name, accentBg = '1C212A', accentFg = 'E8EAED') {
+      const initials = encodeURIComponent(getInitials(name));
+      return `https://placehold.co/80x80/${accentBg}/${accentFg}?text=${initials}`;
+    }
+
+    function handleAvatarError(img, placeholderUrl) {
+      const exts = (img.dataset.fallbackExt || '').split(',').map(s => s.trim()).filter(Boolean);
+      const idx = Number(img.dataset.extIdx || 0);
+      if (idx < exts.length) {
+        img.dataset.extIdx = String(idx + 1);
+        img.src = `Image/avartar.${exts[idx]}`;
+        return;
+      }
+      img.onerror = null;
+      img.src = placeholderUrl;
+    }
+
+    (function initFaviconFallback() {
+      const link = document.getElementById('favicon');
+      if (!link) return;
+      const exts = ['jpg', 'png', 'jpeg', 'webp'];
+      const mimeMap = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+      let i = 0;
+      function tryExt() {
+        if (i >= exts.length) return;
+        const ext = exts[i++];
+        const probe = new Image();
+        probe.onload = () => {
+          link.type = mimeMap[ext] || 'image/jpeg';
+          link.href = `Image/avartar.${ext}`;
+        };
+        probe.onerror = tryExt;
+        probe.src = `Image/avartar.${ext}`;
+      }
+      tryExt();
+    })();
+
+    function handleClientAvatarError(img, clientName, accentBg, accentFg) {
+      const exts = (img.dataset.fallbackExt || '').split(',').map(s => s.trim()).filter(Boolean);
+      const idx = Number(img.dataset.extIdx || 0);
+      const baseName = encodeURIComponent(img.dataset.avatarFile || clientName);
+      if (idx < exts.length) {
+        img.dataset.extIdx = String(idx + 1);
+        img.src = `Image/${baseName}.${exts[idx]}`;
+        return;
+      }
+      img.onerror = null;
+      img.src = getDefaultAvatarUrl(clientName, accentBg, accentFg);
+    }
+
+    const toastEl = $('#toast');
+    let toastTimer;
+    function showToast(msg, ms = 2800) {
+      $('#toastMsg').textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    // ---- Client reviews data ----
+    const reviewsData = [
+      {
+        client: 'udayamohanvasan',
+        type: 'Short Form Reels',
+        quote: 'Tuan is a Godsend and he goes above and beyond to deliver the perfect edit for the task that is handed to him, he is by far the best editor I have ever had and I am 200% certain that you will love his work and dedication just like me.',
+        hasAvatar: false,
+        bg: '1C212A',
+        fg: '34D399'
+      },
+      {
+        client: 'londonrainbow11',
+        type: 'Long Form Video',
+        quote: 'fantastic experience working with Tuan.',
+        hasAvatar: false,
+        bg: '1C212A',
+        fg: '38BDF8'
+      },
+      {
+        client: 'vincentmigre',
+        type: 'Long Form Video',
+        quote: 'Tuan delivered a great sample! Thank you for your work',
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: 'E8EAED'
+      },
+      {
+        client: 'Devon',
+        type: 'Long Form Video, Short Form Reels',
+        quote: 'Fantastic, fast and understood what needed to be done, will work with in the future and recommend',
+        hasAvatar: false,
+        bg: '1C212A',
+        fg: '34D399'
+      },
+      {
+        client: 'kemxoai16',
+        type: 'Short Form Reels',
+        quote: "Tuan is a professional and friendly editor. I'm very satisfied with the results.",
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: '38BDF8'
+      },
+      {
+        client: 'danielpritch551',
+        type: 'Long Form Video',
+        quote: 'Tuan did a great job with my video, and was very knowledgeable and helpful in achieving a great result.',
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: 'E8EAED'
+      },
+      {
+        client: 'tanxilef',
+        type: 'Short Form Reels',
+        quote: 'Working with Tuan was great. On some parts he went above and beyond in terms of visual and sound effect. He only needs to be more meticulous about instructions, so that the work can be done quickly and efficiently.',
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: '34D399'
+      },
+      {
+        client: 'dylanrampelberg',
+        type: 'Short Form Reels',
+        quote: 'very good Job , the best editor of Vietnam',
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: '38BDF8'
+      },
+      {
+        client: 'Isaac',
+        type: 'Long Form Video',
+        quote: 'I really liked how Tuan editing',
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: 'E8EAED'
+      },
+      {
+        client: 'Megan Lee',
+        type: 'Long Form Video',
+        quote: "Tuan's video editing skills are top-notch with incredible attention to detail, visual appeal, and creativity. Working with him was a pleasure; his proactive communication and language fluency made the process smooth. He went above and beyond - highly recommend! 👍",
+        hasAvatar: true,
+        bg: '1C212A',
+        fg: '34D399'
+      }
+    ];
+
+    function buildClientAvatar(item, cls, alt = '', lazy = false) {
+      const load = lazy ? 'loading="lazy" decoding="async"' : 'decoding="async"';
+      if (!item.hasAvatar) {
+        return `<img src="${getDefaultAvatarUrl(item.client, item.bg, item.fg)}" alt="${alt}" class="${cls}" ${load} />`;
+      }
+      return `<img src="Image/${encodeURIComponent(item.client)}.jpg"
+        data-avatar-file="${item.client}"
+        data-fallback-ext="png,jpeg,webp"
+        onerror="handleClientAvatarError(this, '${item.client}', '${item.bg}', '${item.fg}');"
+        alt="${alt}"
+        class="${cls}" ${load} />`;
+    }
+
+    (function renderHeroAvatars() {
+      const host = document.getElementById('heroAvatars');
+      if (!host) return;
+      const pick = reviewsData.filter(r => r.hasAvatar).slice(0, 4);
+      host.innerHTML = pick
+        .map(r => buildClientAvatar(r, 'w-8 h-8 rounded-full object-cover object-top ring-2 ring-ink-950 bg-ink-700 shrink-0'))
+        .join('');
+    })();
+
+    // ---- Wide Single-Row Smooth Horizontal Reviews Glide ----
+    const reviewsViewport = $('#reviewsViewport');
+    const reviewsTrack = $('#reviewsTrack');
+
+    let reviewsPausedHover = false;
+    let isDraggingReviews = false;
+    let revDragStartX = 0;
+    let revDragStartScrollLeft = 0;
+    let reviewLoopWidth = 0;
+    let reviewScrollPos = 0;
+
+    const REVIEW_GLIDE_SPEED = 18;
+
+    function renderStarRow(label = '5 out of 5 stars') {
+      return `
+        <div class="flex items-center gap-2">
+          <div class="flex gap-0.5 text-amber-400" role="img" aria-label="${label}">
+            <svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+            <svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+            <svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+            <svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+            <svg class="w-4 h-4 fill-current"><use href="#star"/></svg>
+          </div>
+          <span class="font-mono text-xs font-medium text-mist-100">5.0</span>
+        </div>`;
+    }
+
+    function buildReviewCard(item, idx, isClone = false) {
+      const badgeTone = idx % 2 === 0 ? 'text-signal' : 'text-scope';
+      const avatarHtml = buildClientAvatar(
+        item,
+        item.hasAvatar
+          ? 'w-11 h-11 rounded-full object-cover object-top ring-1 ring-white/10 shrink-0'
+          : 'w-11 h-11 rounded-full object-cover ring-1 ring-white/10 shrink-0',
+        isClone ? '' : item.client,
+        true
+      );
+
+      const article = document.createElement('article');
+      article.className = 'panel review-card';
+      if (!isClone) article.dataset.orig = '1';
+      if (isClone) article.setAttribute('aria-hidden', 'true');
+
+      article.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            ${renderStarRow('5 out of 5 stars')}
+            <span class="font-mono text-[11px] ${badgeTone} text-right">${item.type}</span>
+          </div>
+          <p class="text-[15.5px] text-mist-300 leading-relaxed">“${item.quote}”</p>
+        </div>
+        <div class="pt-4 border-t hair flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${avatarHtml}
+            <p class="font-display font-semibold text-[15px] text-mist-100 truncate">${item.client}</p>
+          </div>
+          <span class="inline-flex items-center gap-1 font-mono text-[11px] text-signal shrink-0"><svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M5.2 8.2l2 2 3.6-4.2"/></svg>Verified</span>
+        </div>`;
+
+      return article;
+    }
+
+    function measureReviewLoopWidth() {
+      const gap = parseFloat(getComputedStyle(reviewsTrack).gap) || 24;
+      const cards = $$('.review-card[data-orig="1"]', reviewsTrack);
+      let total = 0;
+      cards.forEach(c => {
+        total += c.getBoundingClientRect().width + gap;
+      });
+      reviewLoopWidth = total;
+    }
+
+    function renderReviews() {
+      reviewsTrack.innerHTML = '';
+      for (let pass = 0; pass < 2; pass++) {
+        reviewsData.forEach((item, idx) => {
+          reviewsTrack.appendChild(buildReviewCard(item, idx, pass === 1));
+        });
+      }
+      reviewsViewport.scrollLeft = 0;
+      reviewScrollPos = 0;
+      requestAnimationFrame(() => {
+        measureReviewLoopWidth();
+      });
+    }
+
+    reviewsViewport.addEventListener('mouseenter', () => { reviewsPausedHover = true; });
+    reviewsViewport.addEventListener('mouseleave', () => { reviewsPausedHover = false; });
+    reviewsViewport.addEventListener('focusin', () => { reviewsPausedHover = true; });
+    reviewsViewport.addEventListener('focusout', () => { reviewsPausedHover = false; });
+
+    reviewsViewport.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDraggingReviews = true;
+      revDragStartX = e.clientX;
+      revDragStartScrollLeft = reviewsViewport.scrollLeft;
+      reviewsPausedHover = true;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDraggingReviews) return;
+      const dx = e.clientX - revDragStartX;
+      reviewsViewport.scrollLeft = revDragStartScrollLeft - dx;
+      reviewScrollPos = reviewsViewport.scrollLeft;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingReviews) return;
+      isDraggingReviews = false;
+      reviewsPausedHover = false;
+    });
+
+    // ---- Project data (YouTube) ----
+    const rawProjects = [
+      { id: 'long-01', url: 'https://youtu.be/m05pQU5WAvE', category: 'long-form', categoryLabel: 'Long-Form • Brand Story', label: 'Long 01' },
+      { id: 'long-02', url: 'https://youtu.be/0RaNbh-YIKQ', category: 'long-form', categoryLabel: 'Long-Form • YouTube', label: 'Long 02' },
+      { id: 'long-03', url: 'https://youtu.be/ZD3xHvf-1oU', category: 'long-form', categoryLabel: 'Long-Form • Case Study', label: 'Long 03' },
+      { id: 'long-04', url: 'https://youtu.be/MUYM3XgIFdw', category: 'long-form', categoryLabel: 'Long-Form • Documentary', label: 'Long 04' },
+      { id: 'long-05', url: 'https://youtu.be/OJlbJ2J4ZKo', category: 'long-form', categoryLabel: 'Long-Form • Story Breakdown', label: 'Long 05' },
+      { id: 'long-06', url: 'https://youtu.be/tdeumf5aldQ', category: 'long-form', categoryLabel: 'Long-Form • Creator Cut', label: 'Long 06' },
+      { id: 'long-07', url: 'https://youtu.be/1t8WXhHupv4', category: 'long-form', categoryLabel: 'Long-Form • Narrative Edit', label: 'Long 07' },
+      { id: 'long-08', url: 'https://youtu.be/EMroCome03I', category: 'long-form', categoryLabel: 'Long-Form • Talking Head', label: 'Long 08' },
+
+      { id: 'short-01', url: 'https://youtube.com/shorts/SF2wuTERvO8?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Reels / Shorts', label: 'Short 01' },
+      { id: 'short-02', url: 'https://youtube.com/shorts/Kda2k1O5NHg?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Talking Head', label: 'Short 02' },
+      { id: 'short-03', url: 'https://youtube.com/shorts/5TCvNNQFn_8?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Lifestyle / Food', label: 'Short 03' },
+      { id: 'short-04', url: 'https://youtube.com/shorts/ewNTBo51l9M?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Creator Clip', label: 'Short 04' },
+      { id: 'short-05', url: 'https://youtube.com/shorts/I1WZQu8KB8I?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Storytelling', label: 'Short 05' },
+      { id: 'short-06', url: 'https://youtube.com/shorts/FMIo-1v6qxA?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Visual Reel', label: 'Short 06' },
+      { id: 'short-07', url: 'https://youtube.com/shorts/_VhUFhCIxis?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Vlog / Story', label: 'Short 07' },
+      { id: 'short-08', url: 'https://youtube.com/shorts/soRK8lnft0A?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Brand / Clinic', label: 'Short 08' }
+    ];
+
+    const projects = rawProjects.map(p => {
+      const ytId = extractYouTubeId(p.url);
+      return {
+        ...p,
+        ytId,
+        thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+        thumbFallback: `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`
+      };
+    });
+
+    // ---- Selected work: Smooth Slow Horizontal Gliding Strip ----
+    const marqueeViewport = $('#marqueeViewport');
+    const marqueeTrack = $('#marqueeTrack');
+    const toggleMarqueeBtn = $('#toggleMarqueeBtn');
+
+    let currentFilter = 'long-form';
+    let glidePausedManual = false;
+    let glidePausedHover = false;
+    let isDraggingViewport = false;
+    let dragStartX = 0;
+    let dragStartScrollLeft = 0;
+    let loopWidth = 0;
+    let scrollPos = 0;
+
+    const GLIDE_SPEED = 22;
+
+    function buildCardElement(proj, isShort, isClone = false) {
+      const kind = proj.categoryLabel.split('•')[1]?.trim() || proj.categoryLabel;
+      const sizeClass = isShort ? 'card-short aspect-[9/16]' : 'card-long aspect-video';
+
+      const card = document.createElement('article');
+      card.className = `card group relative ${sizeClass}`;
+      card.tabIndex = isClone ? -1 : 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `Watch ${proj.label}`);
+      if (isClone) card.setAttribute('aria-hidden', 'true');
+
+      card.innerHTML = `
+        <img src="${proj.thumb}" data-fallback="${proj.thumbFallback}" loading="lazy" decoding="async" alt="${proj.label}"
+          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}"
+          class="w-full h-full object-cover block transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
+        <span class="chip absolute top-3 left-3">${kind}</span>
+        <span class="chip absolute top-3 right-3">${proj.label}</span>
+        <span class="card-play absolute inset-0 grid place-items-center pointer-events-none">
+          <span class="w-14 h-14 rounded-full bg-ink-950/85 border border-white/25 group-hover:scale-105 transition-transform grid place-items-center text-base text-signal pl-0.5 shadow-lg">▶</span>
+        </span>`;
+
+      const openThis = () => {
+        if (Math.abs(marqueeViewport.dataset.dragMoved || 0) > 6) return;
+        openModal(proj.id, card);
+      };
+
+      card.addEventListener('click', openThis);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(proj.id, card); }
+      });
+
+      return card;
+    }
+
+    function measureLoopWidth() {
+      const gap = parseFloat(getComputedStyle(marqueeTrack).gap) || 28;
+      const cards = $$('.card[data-orig="1"]', marqueeTrack);
+      let total = 0;
+      cards.forEach(c => {
+        total += c.getBoundingClientRect().width + gap;
+      });
+      loopWidth = total;
+    }
+
+    function renderCards(filter) {
+      currentFilter = filter;
+      const isShort = filter === 'short-form';
+      const list = projects.filter(p => p.category === filter);
+
+      $('#workCount').textContent = `${list.length} ${currentFilter} edits · Continuous smooth glide`;
+
+      marqueeTrack.innerHTML = '';
+      marqueeViewport.scrollLeft = 0;
+      scrollPos = 0;
+
+      for (let pass = 0; pass < 2; pass++) {
+        list.forEach(proj => {
+          const el = buildCardElement(proj, isShort, pass === 1);
+          if (pass === 0) el.dataset.orig = '1';
+          marqueeTrack.appendChild(el);
+        });
+      }
+
+      requestAnimationFrame(() => {
+        measureLoopWidth();
+      });
+    }
+
+    function updateGlideButtonUI() {
+      const active = !glidePausedManual && !reduceMotion;
+      toggleMarqueeBtn.setAttribute('aria-pressed', String(!active));
+      $('#marqueeToggleText').textContent = active ? 'Pause glide' : 'Resume glide';
+      $('#marqueeStatusDot').className = active
+        ? 'w-1.5 h-1.5 rounded-full bg-signal'
+        : 'w-1.5 h-1.5 rounded-full bg-mist-500';
+    }
+
+    toggleMarqueeBtn.addEventListener('click', () => {
+      glidePausedManual = !glidePausedManual;
+      updateGlideButtonUI();
+    });
+
+    marqueeViewport.addEventListener('mouseenter', () => { glidePausedHover = true; });
+    marqueeViewport.addEventListener('mouseleave', () => { glidePausedHover = false; });
+    marqueeViewport.addEventListener('focusin', () => { glidePausedHover = true; });
+    marqueeViewport.addEventListener('focusout', () => { glidePausedHover = false; });
+
+    marqueeViewport.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      isDraggingViewport = true;
+      dragStartX = e.clientX;
+      dragStartScrollLeft = marqueeViewport.scrollLeft;
+      marqueeViewport.dataset.dragMoved = '0';
+      glidePausedHover = true;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDraggingViewport) return;
+      const dx = e.clientX - dragStartX;
+      marqueeViewport.dataset.dragMoved = String(Math.abs(dx));
+      marqueeViewport.scrollLeft = dragStartScrollLeft - dx;
+      scrollPos = marqueeViewport.scrollLeft;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingViewport) return;
+      isDraggingViewport = false;
+      setTimeout(() => { marqueeViewport.dataset.dragMoved = '0'; }, 40);
+      glidePausedHover = false;
+    });
+
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => { measureLoopWidth(); measureReviewLoopWidth(); measurePage(); });
+    });
+
+    $$('.filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      $$('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      renderCards(btn.dataset.filter);
+    }));
+
+    // ---- YouTube Modal Player ----
+    const modal = $('#videoModal');
+    const dialog = $('#modalDialog');
+    const playerHost = $('#modalPlayerHost');
+    let lastFocus = null;
+    const isModalOpen = () => !modal.classList.contains('hidden');
+
+    function openModal(id, opener) {
+      const item = projects.find(p => p.id === id);
+      if (!item || !item.ytId) return;
+      lastFocus = opener || document.activeElement;
+
+      const isShort = item.category === 'short-form';
+      dialog.className = isShort
+        ? 'relative w-full max-w-[420px] aspect-[9/16] max-h-[88vh] bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none'
+        : 'relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none';
+
+      const src = `https://www.youtube.com/embed/${encodeURIComponent(item.ytId)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+      playerHost.innerHTML = `<iframe src="${src}" title="${item.label}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      dialog.focus();
+    }
+
+    function closeModal() {
+      if (!isModalOpen()) return;
+      playerHost.innerHTML = '';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      lastFocus?.focus?.();
+    }
+
+    $('#modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', e => {
+      if (!isModalOpen()) return;
+      if (e.key === 'Escape') return closeModal();
+      if (e.key === 'Tab') {
+        const focusables = $$('button, iframe, [tabindex="0"]', dialog);
+        const first = focusables[0], last = focusables[focusables.length - 1];
+        if (!first || !last) return;
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // ---- Render loop ----
+    const pageRuler = $('#pageRuler'), playhead = $('.playhead', pageRuler);
+    let playY = 0, maxScroll = 1, rulerH = 1;
+
+    function measurePage() {
+      maxScroll = document.documentElement.scrollHeight - innerHeight;
+      rulerH = pageRuler.clientHeight;
+    }
+    new ResizeObserver(measurePage).observe(document.body);
+
+    let marqueeOn = false, reviewsOn = false;
+    const stripIO = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        if (en.target === marqueeViewport) marqueeOn = en.isIntersecting;
+        else reviewsOn = en.isIntersecting;
+      }
+    });
+    stripIO.observe(marqueeViewport);
+    stripIO.observe(reviewsViewport);
+
+    const scrollToPointer = e => {
+      const r = pageRuler.getBoundingClientRect();
+      const p = clamp((e.clientY - r.top) / r.height);
+      scrollTo({ top: p * maxScroll, behavior: 'instant' });
+    };
+    pageRuler.addEventListener('pointerdown', e => { pageRuler.setPointerCapture(e.pointerId); scrollToPointer(e); });
+    pageRuler.addEventListener('pointermove', e => { if (pageRuler.hasPointerCapture(e.pointerId)) scrollToPointer(e); });
+
+    let lastTime = performance.now();
+    function frame(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      const target = (maxScroll > 0 ? clamp(scrollY / maxScroll) : 0) * (rulerH - 1);
+      if (Math.abs(target - playY) > 0.05) {
+        playY = reduceMotion ? target : playY + (target - playY) * Math.min(1, dt * 12);
+        playhead.style.transform = `translateY(${playY.toFixed(1)}px)`;
+      }
+
+      if (marqueeOn) {
+        if (loopWidth <= 0) measureLoopWidth();
+        if (loopWidth > 0 && !glidePausedManual && !glidePausedHover && !isDraggingViewport && !reduceMotion && !isModalOpen()) {
+          scrollPos += GLIDE_SPEED * dt;
+          if (scrollPos >= loopWidth) scrollPos -= loopWidth;
+          marqueeViewport.scrollLeft = scrollPos;
+        } else {
+          scrollPos = marqueeViewport.scrollLeft;
+        }
+      }
+
+      if (reviewsOn) {
+        if (reviewLoopWidth <= 0) measureReviewLoopWidth();
+        if (reviewLoopWidth > 0 && !reviewsPausedHover && !isDraggingReviews && !reduceMotion && !isModalOpen()) {
+          reviewScrollPos += REVIEW_GLIDE_SPEED * dt;
+          if (reviewScrollPos >= reviewLoopWidth) reviewScrollPos -= reviewLoopWidth;
+          reviewsViewport.scrollLeft = reviewScrollPos;
+        } else {
+          reviewScrollPos = reviewsViewport.scrollLeft;
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // ---- Reset embedded Calendly scheduler ----
+    let resetAngle = 0;
+    $('#calendlyResetBtn').addEventListener('click', () => {
+      const host = $('.calendly-inline-widget');
+      const frame = $('iframe', host);
+      resetAngle -= 360;
+      $('#calendlyResetIcon').style.transform = `rotate(${resetAngle}deg)`;
+      if (frame) {
+        host.style.transition = 'opacity .3s ease';
+        host.style.opacity = '.35';
+        const restore = () => { host.style.opacity = ''; };
+        frame.addEventListener('load', restore, { once: true });
+        setTimeout(restore, 2500);
+        frame.src = frame.src;
+        showToast('Scheduler reset. Pick a date and time again.');
+      } else {
+        mountCalendly()
+          .then(() => showToast('Scheduler reset. Pick a date and time again.'))
+          .catch(() => showToast('Could not load the scheduler. Please try again.'));
+      }
+    });
+
+    // ---- Contact tabs, pills, inquiry form ----
+    function switchTab(tab) {
+      const cal = tab === 'calendar';
+      $('#tabCalendarBtn').setAttribute('aria-pressed', String(cal));
+      $('#tabInquiryBtn').setAttribute('aria-pressed', String(!cal));
+      $('#onboardingCalendarView').classList.toggle('hidden', !cal);
+      $('#onboardingInquiryView').classList.toggle('hidden', cal);
+    }
+    $$('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    $$('.pill').forEach(p => p.addEventListener('click', () => {
+      $$(`.pill[data-group="${p.dataset.group}"]`).forEach(o => o.setAttribute('aria-pressed', String(o === p)));
+    }));
+
+    $('#inquiryForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      const name = $('#inquiryName').value.trim();
+      const email = $('#inquiryEmail').value.trim();
+      const format = $('.pill[data-group="format"][aria-pressed="true"]')?.textContent.trim() || 'Long Form Video';
+      const budget = $('.pill[data-group="budget"][aria-pressed="true"]')?.textContent.trim() || '$2,500/mo (Full Retainer)';
+      const notes = $('#inquiryNotes').value.trim();
+
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending brief...';
+
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            video_format: format,
+            monthly_budget: budget,
+            notes
+          })
+        });
+
+        if (!res.ok) throw new Error('Request failed');
+
+        showToast(`Thanks ${name}! Your "${format}" brief has been sent.`, 3400);
+        e.target.reset();
+        $$('.pill[data-group="format"]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0)));
+        $$('.pill[data-group="budget"]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === 2)));
+      } catch (err) {
+        showToast('Could not send brief. Please try again or book a call.', 3600);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    });
+
+    // ---- FAQ ----
+    $('#faqAccordion').addEventListener('click', e => {
+      const btn = e.target.closest('.faq-q');
+      if (!btn) return;
+      const item = btn.closest('.faq-item');
+      const open = !item.classList.contains('is-open');
+      $$('.faq-item').forEach(i => {
+        i.classList.remove('is-open');
+        $('.faq-q', i).setAttribute('aria-expanded', 'false');
+      });
+      item.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    });
+
+    // ---- Init ----
+    updateGlideButtonUI();
+    renderReviews();
+    renderCards('long-form');
+    measurePage();
+    requestAnimationFrame(frame);
+
+    new IntersectionObserver(([en], io) => {
+      if (!en.isIntersecting) return;
+      io.disconnect();
+      mountCalendly().catch(() => {
+        $('#calendlyPlaceholder').textContent = 'The scheduler could not load. Use “Open in new tab” below.';
+      });
+    }, { rootMargin: '700px 0px' }).observe($('#contact'));
+  </script>
+</body>
+</html>
