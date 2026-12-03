@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://i.ytimg.com">
-  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://www.youtube-nocookie.com">
   <style>html { background: #0A0C0F; color-scheme: dark; }</style>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
@@ -223,6 +223,27 @@
       width: clamp(230px, 24vw, 330px);
     }
     .card-play { transition: transform .25s ease; }
+
+    /* Masks hiding YouTube video title, channel avatar, and YouTube watermark inside the modal player */
+    .yt-mask-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 145px;
+      height: 78px;
+      z-index: 15;
+      background: linear-gradient(180deg, rgba(10,12,15,.98) 0%, rgba(10,12,15,.90) 68%, rgba(10,12,15,0) 100%);
+    }
+    .yt-mask-brand {
+      position: absolute;
+      right: 44px;
+      bottom: 8px;
+      width: 112px;
+      height: 36px;
+      z-index: 15;
+      border-radius: 6px;
+      background: rgba(10,12,15,.96);
+    }
 
     .calendly-inline-widget {
       min-width: 320px;
@@ -716,10 +737,12 @@
     </div>
   </footer>
 
-  <!-- YouTube Video modal -->
+  <!-- Video modal -->
   <div id="videoModal" class="hidden fixed inset-0 z-50 bg-ink-950/95 items-center justify-center p-4 sm:p-6">
     <div id="modalDialog" role="dialog" aria-modal="true" aria-label="Video player" tabindex="-1"
       class="relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none">
+      <div class="yt-mask-top" aria-hidden="true"></div>
+      <div class="yt-mask-brand" aria-hidden="true"></div>
       <button type="button" id="modalClose"
         class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 text-white/85 hover:text-white grid place-items-center transition-colors cursor-pointer"
         aria-label="Close player">✕</button>
@@ -1058,7 +1081,7 @@
       reviewsPausedHover = false;
     });
 
-    // ---- Project data (YouTube) ----
+    // ---- Project data ----
     const rawProjects = [
       { id: 'long-01', url: 'https://youtu.be/m05pQU5WAvE', category: 'long-form', categoryLabel: 'Long-Form • Brand Story', label: 'Long 01' },
       { id: 'long-02', url: 'https://youtu.be/0RaNbh-YIKQ', category: 'long-form', categoryLabel: 'Long-Form • YouTube', label: 'Long 02' },
@@ -1226,7 +1249,7 @@
       renderCards(btn.dataset.filter);
     }));
 
-    // ---- YouTube Modal Player ----
+    // ---- Modal Player ----
     const modal = $('#videoModal');
     const dialog = $('#modalDialog');
     const playerHost = $('#modalPlayerHost');
@@ -1243,8 +1266,8 @@
         ? 'relative w-full max-w-[420px] aspect-[9/16] max-h-[88vh] bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none'
         : 'relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none';
 
-      const src = `https://www.youtube.com/embed/${encodeURIComponent(item.ytId)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
-      playerHost.innerHTML = `<iframe src="${src}" title="${item.label}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.ytId)}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`;
+      playerHost.innerHTML = `<iframe src="${src}" title="${item.label}" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
