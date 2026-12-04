@@ -150,9 +150,6 @@
     .thumb-img.is-ready { opacity: 1; }
     ::-webkit-scrollbar-thumb { background: #272D38; border-radius: 4px; }
 
-    @keyframes rec { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
-    .rec-dot { animation: rec 1.8s infinite ease-in-out; }
-
     .text-grad {
       background: linear-gradient(135deg, #38BDF8 0%, #34D399 100%);
       -webkit-background-clip: text; background-clip: text;
@@ -295,9 +292,6 @@
     <!-- Section 1: Hero -->
     <section class="relative">
       <div class="wrap pt-16 sm:pt-24 pb-20 sm:pb-24 text-center flex flex-col items-center">
-        <p class="inline-flex items-center gap-2 text-[13px] text-mist-300 bg-ink-900 border border-signal/25 shadow-[0_0_22px_rgba(52,211,153,.14)] rounded-full pl-3 pr-4 py-1.5 mb-8">
-          <span class="w-1.5 h-1.5 rounded-full bg-signal rec-dot"></span>Available for select projects
-        </p>
         <h1 class="text-[2.5rem] sm:text-6xl lg:text-7xl font-semibold leading-[1.02] tracking-[-0.035em] max-w-4xl text-balance">
           Edits that hold attention <span class="text-grad">until the very last frame.</span>
         </h1>
@@ -358,14 +352,8 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
             <h2 class="h2">Selected work</h2>
-            <p id="workCount" class="mt-3 font-mono text-xs text-mist-400" aria-live="polite"></p>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button type="button" id="toggleMarqueeBtn" aria-pressed="false"
-              class="px-3.5 py-2 rounded-full bg-ink-900 border border-white/[0.09] hover:border-white/20 text-xs font-mono text-mist-300 hover:text-mist-100 flex items-center gap-2 transition-colors cursor-pointer">
-              <span id="marqueeStatusDot" class="w-1.5 h-1.5 rounded-full bg-signal"></span>
-              <span id="marqueeToggleText">Pause glide</span>
-            </button>
             <div class="seg" id="filterContainer" role="group" aria-label="Filter by format">
               <button type="button" class="filter-btn" data-filter="long-form" aria-pressed="true">Long-form</button>
               <button type="button" class="filter-btn" data-filter="short-form" aria-pressed="false">Short-form</button>
@@ -503,7 +491,6 @@
         </div>
 
         <div class="lg:col-span-7">
-          <p class="font-mono text-xs text-scope mb-2.5">About Tom</p>
           <h2 class="h2 mb-6">I build for<br>emotion and retention</h2>
 
           <div class="max-w-xl space-y-5">
@@ -706,7 +693,13 @@
 
   <footer class="border-t hair bg-ink-950 py-8">
     <div class="wrap flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-mist-500">
-      <div class="flex items-center gap-2.5"><span class="w-1.5 h-1.5 rounded-full bg-signal"></span><span>© 2026 Tom — Video editing for businesses &amp; creators</span></div>
+      <div class="flex items-center gap-2.5">
+        <img src="Image/avartar.jpg" width="20" height="20" loading="lazy" decoding="async"
+          data-fallback-ext="png,jpeg,webp"
+          onerror="handleAvatarError(this, 'https://placehold.co/48x48/151921/E8EAED?text=T');"
+          alt="" class="w-5 h-5 rounded-full object-cover object-top ring-1 ring-white/15 shrink-0" />
+        <span>© 2026 Tom — Video editing for businesses &amp; creators</span>
+      </div>
       <div class="flex items-center gap-3">
         <a href="https://x.com/thait2710" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)" title="X"
           class="w-9 h-9 rounded-full border border-white/10 bg-ink-900/80 text-mist-400 hover:text-mist-100 hover:border-signal/50 grid place-items-center transition-colors">
@@ -1091,11 +1084,6 @@
     });
 
     // ---- Thumbnails -------------------------------------------------------------
-    // Order of preference (first one that loads wins, cached per video):
-    //   1. Your own cover  ->  Thumbnails/<id>.jpg  (e.g. Thumbnails/long-01.jpg, Thumbnails/short-03.jpg)
-    //   2. Vimeo's official thumbnail via oEmbed (correct aspect ratio, high resolution;
-    //      it is the frame / image you pick in Vimeo > video > Settings > Thumbnail)
-    //   3. vumbnail.com, then a built-in placeholder
     const THUMB_DIR = 'Thumbnails';
     const probe = url => new Promise((resolve, reject) => {
       const i = new Image();
@@ -1136,10 +1124,8 @@
     // ---- Selected work: Smooth Slow Horizontal Gliding Strip ----
     const marqueeViewport = $('#marqueeViewport');
     const marqueeTrack = $('#marqueeTrack');
-    const toggleMarqueeBtn = $('#toggleMarqueeBtn');
 
     let currentFilter = 'long-form';
-    let glidePausedManual = false;
     let glidePausedHover = false;
     let isDraggingViewport = false;
     let dragStartX = 0;
@@ -1196,8 +1182,6 @@
       const isShort = filter === 'short-form';
       const list = projects.filter(p => p.category === filter);
 
-      $('#workCount').textContent = `${list.length} ${currentFilter} edits · Continuous smooth glide`;
-
       marqueeTrack.innerHTML = '';
       marqueeViewport.scrollLeft = 0;
       scrollPos = 0;
@@ -1215,37 +1199,20 @@
       });
     }
 
-    function updateGlideButtonUI() {
-      const active = !glidePausedManual && !reduceMotion;
-      toggleMarqueeBtn.setAttribute('aria-pressed', String(!active));
-      $('#marqueeToggleText').textContent = active ? 'Pause glide' : 'Resume glide';
-      $('#marqueeStatusDot').className = active
-        ? 'w-1.5 h-1.5 rounded-full bg-signal'
-        : 'w-1.5 h-1.5 rounded-full bg-mist-500';
-    }
-
-    toggleMarqueeBtn.addEventListener('click', () => {
-      glidePausedManual = !glidePausedManual;
-      updateGlideButtonUI();
-    });
-
     marqueeViewport.addEventListener('mouseenter', () => { glidePausedHover = true; });
     marqueeViewport.addEventListener('mouseleave', () => { glidePausedHover = false; });
     marqueeViewport.addEventListener('focusin', () => { glidePausedHover = true; });
     marqueeViewport.addEventListener('focusout', () => { glidePausedHover = false; });
 
     // ---- Drag to scroll (mouse / pen): works only while the button is held ----
-    // A video opens only on a genuine click: a quick press with (almost) no movement.
-    // Holding, dragging or cancelling never opens a video when the button is released.
-    // Touch screens keep native swipe scrolling.
-    const CLICK_MAX_TRAVEL = 5;   // px of total pointer travel that still counts as a click
-    const CLICK_MAX_HOLD = 300;   // ms
+    const CLICK_MAX_TRAVEL = 5;
+    const CLICK_MAX_HOLD = 300;
     let dragPointerId = null, dragTravel = 0, dragLastX = 0, dragDownAt = 0, suppressClick = false;
 
     marqueeViewport.addEventListener('pointerdown', e => {
       if (e.pointerType === 'touch' || e.button !== 0) return;
       dragPointerId = e.pointerId;
-      isDraggingViewport = true;               // pauses the auto glide while pressed
+      isDraggingViewport = true;
       dragStartX = dragLastX = e.clientX;
       dragStartScrollLeft = marqueeViewport.scrollLeft;
       dragTravel = 0;
@@ -1257,13 +1224,13 @@
       if (e.pointerId !== dragPointerId) return;
       dragTravel += Math.abs(e.clientX - dragLastX);
       dragLastX = e.clientX;
-      if (dragTravel <= CLICK_MAX_TRAVEL) return;   // still a click candidate
+      if (dragTravel <= CLICK_MAX_TRAVEL) return;
       if (!marqueeViewport.classList.contains('is-dragging')) {
         marqueeViewport.classList.add('is-dragging');
-        marqueeViewport.setPointerCapture(e.pointerId);   // keep following the mouse outside the strip
+        marqueeViewport.setPointerCapture(e.pointerId);
       }
       let next = dragStartScrollLeft - (e.clientX - dragStartX);
-      if (loopWidth > 0) {                           // endless loop in both directions
+      if (loopWidth > 0) {
         while (next >= loopWidth) { next -= loopWidth; dragStartScrollLeft -= loopWidth; }
         while (next < 0) { next += loopWidth; dragStartScrollLeft += loopWidth; }
       }
@@ -1280,13 +1247,12 @@
       marqueeViewport.classList.remove('is-dragging');
       dragPointerId = null;
       isDraggingViewport = false;
-      setTimeout(() => { suppressClick = false; }, 120);   // only affects the click that belongs to this release
+      setTimeout(() => { suppressClick = false; }, 120);
     }
     window.addEventListener('pointerup', endDrag);
     window.addEventListener('pointercancel', endDrag);
     window.addEventListener('blur', () => endDrag());
 
-    // Capture phase: runs before any card's click handler
     marqueeViewport.addEventListener('click', e => {
       if (!suppressClick) return;
       e.preventDefault();
@@ -1317,7 +1283,6 @@
       lastFocus = opener || document.activeElement;
 
       const isShort = item.category === 'short-form';
-      // Size the box to the video's exact ratio (and the screen height) so the player has no side bars
       dialog.style.aspectRatio = isShort ? '9 / 16' : '16 / 9';
       dialog.style.width = isShort
         ? 'min(26.25rem, 100%, calc(88dvh * 9 / 16))'
@@ -1413,7 +1378,7 @@
 
       if (marqueeOn) {
         if (loopWidth <= 0) measureLoopWidth();
-        if (loopWidth > 0 && !glidePausedManual && !glidePausedHover && !isDraggingViewport && !reduceMotion && !isModalOpen()) {
+        if (loopWidth > 0 && !glidePausedHover && !isDraggingViewport && !reduceMotion && !isModalOpen()) {
           scrollPos += GLIDE_SPEED * dt;
           if (scrollPos >= loopWidth) scrollPos -= loopWidth;
           marqueeViewport.scrollLeft = scrollPos;
@@ -1530,7 +1495,6 @@
     });
 
     // ---- Init ----
-    updateGlideButtonUI();
     renderReviews();
     renderCards('long-form');
     measurePage();
