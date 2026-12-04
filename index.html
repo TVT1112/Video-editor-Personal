@@ -7,9 +7,10 @@
   <link id="favicon" rel="icon" href="Image/avartar.jpg" type="image/jpeg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://i.ytimg.com">
-  <link rel="preconnect" href="https://www.youtube-nocookie.com">
-  <style>html { background: #0A0C0F; color-scheme: dark; }</style>
+  <link rel="preconnect" href="https://player.vimeo.com">
+  <link rel="preconnect" href="https://vimeo.com">
+  <link rel="preconnect" href="https://i.vimeocdn.com">
+  <style>html { background: #0A0C0F; }</style>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -53,7 +54,6 @@
       .hair { border-color: rgba(255,255,255,.07); }
       .panel { @apply bg-ink-900/90 border border-white/[0.08] rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,.38)]; }
       .h2 { @apply text-3xl sm:text-5xl font-semibold tracking-[-0.03em] leading-[1.05]; }
-      .chip { @apply font-mono text-[11px] leading-none px-2.5 py-1.5 rounded-md bg-ink-950/85 text-mist-300 border border-white/10; }
 
       .step-card { position: relative; padding: 28px; border-radius: 1rem; border: 1px solid rgba(255,255,255,.08);
         background: linear-gradient(180deg, rgba(28,33,42,.55) 0%, rgba(15,18,22,.96) 62%);
@@ -146,6 +146,8 @@
     .bg-noise { background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #0A0C0F; }
+    .thumb-img { opacity: 0; transition: opacity .5s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .thumb-img.is-ready { opacity: 1; }
     ::-webkit-scrollbar-thumb { background: #272D38; border-radius: 4px; }
 
     @keyframes rec { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
@@ -180,6 +182,8 @@
       mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
     }
     .marquee-viewport::-webkit-scrollbar { display: none; }
+    .marquee-viewport { user-select: none; -webkit-user-select: none; }
+    .marquee-viewport.is-dragging, .marquee-viewport.is-dragging * { cursor: grabbing !important; }
     .marquee-track {
       display: flex;
       align-items: flex-start;
@@ -223,27 +227,6 @@
       width: clamp(230px, 24vw, 330px);
     }
     .card-play { transition: transform .25s ease; }
-
-    /* Masks hiding YouTube video title, channel avatar, and YouTube watermark inside the modal player */
-    .yt-mask-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 145px;
-      height: 78px;
-      z-index: 15;
-      background: linear-gradient(180deg, rgba(10,12,15,.98) 0%, rgba(10,12,15,.90) 68%, rgba(10,12,15,0) 100%);
-    }
-    .yt-mask-brand {
-      position: absolute;
-      right: 44px;
-      bottom: 8px;
-      width: 112px;
-      height: 36px;
-      z-index: 15;
-      border-radius: 6px;
-      background: rgba(10,12,15,.96);
-    }
 
     .calendly-inline-widget {
       min-width: 320px;
@@ -740,13 +723,12 @@
   <!-- Video modal -->
   <div id="videoModal" class="hidden fixed inset-0 z-50 bg-ink-950/95 items-center justify-center p-4 sm:p-6">
     <div id="modalDialog" role="dialog" aria-modal="true" aria-label="Video player" tabindex="-1"
-      class="relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none">
-      <div class="yt-mask-top" aria-hidden="true"></div>
-      <div class="yt-mask-brand" aria-hidden="true"></div>
+      class="relative bg-black rounded-2xl overflow-hidden shadow-[0_0_0_1px_rgba(255,255,255,.08),0_25px_70px_rgba(0,0,0,.8)] focus:outline-none"
+      style="width:min(56rem,100%,calc(88dvh * 16 / 9));aspect-ratio:16/9">
       <button type="button" id="modalClose"
         class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 text-white/85 hover:text-white grid place-items-center transition-colors cursor-pointer"
         aria-label="Close player">✕</button>
-      <div id="modalPlayerHost" class="w-full h-full"></div>
+      <div id="modalPlayerHost" class="absolute inset-0"></div>
     </div>
   </div>
 
@@ -794,9 +776,9 @@
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function extractYouTubeId(url) {
-      const m = (url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|watch\?v=))([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : '';
+    function extractVimeoInfo(url) {
+      const m = (url || '').match(/vimeo\.com\/(?:video\/|manage\/videos\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
+      return m ? { id: m[1], hash: m[2] || '' } : { id: '', hash: '' };
     }
 
     function getInitials(name) {
@@ -1083,34 +1065,73 @@
 
     // ---- Project data ----
     const rawProjects = [
-      { id: 'long-01', url: 'https://youtu.be/m05pQU5WAvE', category: 'long-form', categoryLabel: 'Long-Form • Brand Story', label: 'Long 01' },
-      { id: 'long-02', url: 'https://youtu.be/0RaNbh-YIKQ', category: 'long-form', categoryLabel: 'Long-Form • YouTube', label: 'Long 02' },
-      { id: 'long-03', url: 'https://youtu.be/ZD3xHvf-1oU', category: 'long-form', categoryLabel: 'Long-Form • Case Study', label: 'Long 03' },
-      { id: 'long-04', url: 'https://youtu.be/MUYM3XgIFdw', category: 'long-form', categoryLabel: 'Long-Form • Documentary', label: 'Long 04' },
-      { id: 'long-05', url: 'https://youtu.be/OJlbJ2J4ZKo', category: 'long-form', categoryLabel: 'Long-Form • Story Breakdown', label: 'Long 05' },
-      { id: 'long-06', url: 'https://youtu.be/tdeumf5aldQ', category: 'long-form', categoryLabel: 'Long-Form • Creator Cut', label: 'Long 06' },
-      { id: 'long-07', url: 'https://youtu.be/1t8WXhHupv4', category: 'long-form', categoryLabel: 'Long-Form • Narrative Edit', label: 'Long 07' },
-      { id: 'long-08', url: 'https://youtu.be/EMroCome03I', category: 'long-form', categoryLabel: 'Long-Form • Talking Head', label: 'Long 08' },
+      { id: 'long-01', url: 'https://vimeo.com/1252404656?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Brand Story', label: 'Long 01' },
+      { id: 'long-02', url: 'https://vimeo.com/1252404654/c7b16bdfc2?fl=tl&fe=ec', category: 'long-form', categoryLabel: 'Long-Form • YouTube', label: 'Long 02' },
+      { id: 'long-03', url: 'https://vimeo.com/1252404653?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Case Study', label: 'Long 03' },
+      { id: 'long-04', url: 'https://vimeo.com/1252404655?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Documentary', label: 'Long 04' },
+      { id: 'long-05', url: 'https://vimeo.com/1252404789?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Story Breakdown', label: 'Long 05' },
+      { id: 'long-06', url: 'https://vimeo.com/1252404805?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Creator Cut', label: 'Long 06' },
+      { id: 'long-07', url: 'https://vimeo.com/1252405006?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Narrative Edit', label: 'Long 07' },
+      { id: 'long-08', url: 'https://vimeo.com/1252405145?fl=tl&fe=ec&share=copy', category: 'long-form', categoryLabel: 'Long-Form • Talking Head', label: 'Long 08' },
 
-      { id: 'short-01', url: 'https://youtube.com/shorts/SF2wuTERvO8?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Reels / Shorts', label: 'Short 01' },
-      { id: 'short-02', url: 'https://youtube.com/shorts/Kda2k1O5NHg?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Talking Head', label: 'Short 02' },
-      { id: 'short-03', url: 'https://youtube.com/shorts/5TCvNNQFn_8?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Lifestyle / Food', label: 'Short 03' },
-      { id: 'short-04', url: 'https://youtube.com/shorts/ewNTBo51l9M?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Creator Clip', label: 'Short 04' },
-      { id: 'short-05', url: 'https://youtube.com/shorts/I1WZQu8KB8I?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Storytelling', label: 'Short 05' },
-      { id: 'short-06', url: 'https://youtube.com/shorts/FMIo-1v6qxA?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Visual Reel', label: 'Short 06' },
-      { id: 'short-07', url: 'https://youtube.com/shorts/_VhUFhCIxis?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Vlog / Story', label: 'Short 07' },
-      { id: 'short-08', url: 'https://youtube.com/shorts/soRK8lnft0A?feature=share', category: 'short-form', categoryLabel: 'Short-Form • Brand / Clinic', label: 'Short 08' }
+      { id: 'short-01', url: 'https://vimeo.com/1252405620?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Reels / Shorts', label: 'Short 01' },
+      { id: 'short-02', url: 'https://vimeo.com/1252405690?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Talking Head', label: 'Short 02' },
+      { id: 'short-03', url: 'https://vimeo.com/1252405988?fl=ip&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Lifestyle / Food', label: 'Short 03' },
+      { id: 'short-04', url: 'https://vimeo.com/1252405993?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Creator Clip', label: 'Short 04' },
+      { id: 'short-05', url: 'https://vimeo.com/1252406091?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Storytelling', label: 'Short 05' },
+      { id: 'short-06', url: 'https://vimeo.com/1252406136?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Visual Reel', label: 'Short 06' },
+      { id: 'short-07', url: 'https://vimeo.com/1252406397?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Vlog / Story', label: 'Short 07' },
+      { id: 'short-08', url: 'https://vimeo.com/1252406476?fl=tl&fe=ec&share=copy', category: 'short-form', categoryLabel: 'Short-Form • Brand / Clinic', label: 'Short 08' }
     ];
 
     const projects = rawProjects.map(p => {
-      const ytId = extractYouTubeId(p.url);
-      return {
-        ...p,
-        ytId,
-        thumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-        thumbFallback: `https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`
-      };
+      const { id: vimeoId, hash: vimeoHash } = extractVimeoInfo(p.url);
+      const isShort = p.category === 'short-form';
+      return { ...p, vimeoId, vimeoHash, thumbFallback: svgPlaceholder(p.label, isShort) };
     });
+
+    // ---- Thumbnails -------------------------------------------------------------
+    // Order of preference (first one that loads wins, cached per video):
+    //   1. Your own cover  ->  Thumbnails/<id>.jpg  (e.g. Thumbnails/long-01.jpg, Thumbnails/short-03.jpg)
+    //   2. Vimeo's official thumbnail via oEmbed (correct aspect ratio, high resolution;
+    //      it is the frame / image you pick in Vimeo > video > Settings > Thumbnail)
+    //   3. vumbnail.com, then a built-in placeholder
+    const THUMB_DIR = 'Thumbnails';
+    const probe = url => new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(url);
+      i.onerror = reject;
+      i.src = url;
+    });
+
+    async function vimeoOEmbedThumb(proj) {
+      const clean = `https://vimeo.com/${proj.vimeoId}${proj.vimeoHash ? '/' + proj.vimeoHash : ''}`;
+      const width = proj.category === 'short-form' ? 720 : 1280;
+      const res = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(clean)}&width=${width}`);
+      if (!res.ok) throw new Error(`oEmbed ${res.status}`);
+      return (await res.json()).thumbnail_url;
+    }
+
+    function projectThumb(proj) {
+      proj.thumbReady ??= (async () => {
+        const attempts = [
+          () => probe(`${THUMB_DIR}/${proj.id}.jpg`),
+          () => vimeoOEmbedThumb(proj).then(probe),
+          () => probe(`https://vumbnail.com/${proj.vimeoId}.jpg`),
+        ];
+        for (const attempt of attempts) {
+          try { return await attempt(); } catch { /* try the next source */ }
+        }
+        return proj.thumbFallback;
+      })();
+      return proj.thumbReady;
+    }
+
+    function svgPlaceholder(label, isShort) {
+      const [w, h] = isShort ? [540, 960] : [1280, 720];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C212A"/><stop offset="1" stop-color="#0F1216"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><text x="50%" y="52%" text-anchor="middle" font-family="monospace" font-size="${Math.round(w / 16)}" fill="#7A8290">${label}</text></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
 
     // ---- Selected work: Smooth Slow Horizontal Gliding Strip ----
     const marqueeViewport = $('#marqueeViewport');
@@ -1129,7 +1150,6 @@
     const GLIDE_SPEED = 22;
 
     function buildCardElement(proj, isShort, isClone = false) {
-      const kind = proj.categoryLabel.split('•')[1]?.trim() || proj.categoryLabel;
       const sizeClass = isShort ? 'card-short aspect-[9/16]' : 'card-long aspect-video';
 
       const card = document.createElement('article');
@@ -1140,22 +1160,20 @@
       if (isClone) card.setAttribute('aria-hidden', 'true');
 
       card.innerHTML = `
-        <img src="${proj.thumb}" data-fallback="${proj.thumbFallback}" loading="lazy" decoding="async" alt="${proj.label}"
-          onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}"
-          class="w-full h-full object-cover block transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        <img draggable="false" decoding="async" alt="${proj.label}" class="thumb-img w-full h-full object-cover block group-hover:scale-[1.03]" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none"></div>
-        <span class="chip absolute top-3 left-3">${kind}</span>
-        <span class="chip absolute top-3 right-3">${proj.label}</span>
         <span class="card-play absolute inset-0 grid place-items-center pointer-events-none">
           <span class="w-14 h-14 rounded-full bg-ink-950/85 border border-white/25 group-hover:scale-105 transition-transform grid place-items-center text-base text-signal pl-0.5 shadow-lg">▶</span>
         </span>`;
 
-      const openThis = () => {
-        if (Math.abs(marqueeViewport.dataset.dragMoved || 0) > 6) return;
-        openModal(proj.id, card);
-      };
+      const thumbImg = $('img', card);
+      projectThumb(proj).then(url => {
+        thumbImg.onload = () => thumbImg.classList.add('is-ready');
+        thumbImg.onerror = () => { thumbImg.onerror = null; thumbImg.src = proj.thumbFallback; };
+        thumbImg.src = url;
+      });
 
-      card.addEventListener('click', openThis);
+      card.addEventListener('click', () => openModal(proj.id, card));
       card.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(proj.id, card); }
       });
@@ -1216,27 +1234,64 @@
     marqueeViewport.addEventListener('focusin', () => { glidePausedHover = true; });
     marqueeViewport.addEventListener('focusout', () => { glidePausedHover = false; });
 
+    // ---- Drag to scroll (mouse / pen): works only while the button is held ----
+    // A video opens only on a genuine click: a quick press with (almost) no movement.
+    // Holding, dragging or cancelling never opens a video when the button is released.
+    // Touch screens keep native swipe scrolling.
+    const CLICK_MAX_TRAVEL = 5;   // px of total pointer travel that still counts as a click
+    const CLICK_MAX_HOLD = 300;   // ms
+    let dragPointerId = null, dragTravel = 0, dragLastX = 0, dragDownAt = 0, suppressClick = false;
+
     marqueeViewport.addEventListener('pointerdown', e => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      isDraggingViewport = true;
-      dragStartX = e.clientX;
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      dragPointerId = e.pointerId;
+      isDraggingViewport = true;               // pauses the auto glide while pressed
+      dragStartX = dragLastX = e.clientX;
       dragStartScrollLeft = marqueeViewport.scrollLeft;
-      marqueeViewport.dataset.dragMoved = '0';
-      glidePausedHover = true;
+      dragTravel = 0;
+      dragDownAt = performance.now();
+      suppressClick = false;
     });
+
     window.addEventListener('pointermove', e => {
-      if (!isDraggingViewport) return;
-      const dx = e.clientX - dragStartX;
-      marqueeViewport.dataset.dragMoved = String(Math.abs(dx));
-      marqueeViewport.scrollLeft = dragStartScrollLeft - dx;
+      if (e.pointerId !== dragPointerId) return;
+      dragTravel += Math.abs(e.clientX - dragLastX);
+      dragLastX = e.clientX;
+      if (dragTravel <= CLICK_MAX_TRAVEL) return;   // still a click candidate
+      if (!marqueeViewport.classList.contains('is-dragging')) {
+        marqueeViewport.classList.add('is-dragging');
+        marqueeViewport.setPointerCapture(e.pointerId);   // keep following the mouse outside the strip
+      }
+      let next = dragStartScrollLeft - (e.clientX - dragStartX);
+      if (loopWidth > 0) {                           // endless loop in both directions
+        while (next >= loopWidth) { next -= loopWidth; dragStartScrollLeft -= loopWidth; }
+        while (next < 0) { next += loopWidth; dragStartScrollLeft += loopWidth; }
+      }
+      marqueeViewport.scrollLeft = next;
       scrollPos = marqueeViewport.scrollLeft;
     });
-    window.addEventListener('pointerup', () => {
-      if (!isDraggingViewport) return;
+
+    function endDrag(e) {
+      if (dragPointerId === null) return;
+      if (e?.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+      const quickClick = e?.type === 'pointerup' && dragTravel <= CLICK_MAX_TRAVEL && performance.now() - dragDownAt <= CLICK_MAX_HOLD;
+      suppressClick = !quickClick;
+      if (marqueeViewport.hasPointerCapture(dragPointerId)) marqueeViewport.releasePointerCapture(dragPointerId);
+      marqueeViewport.classList.remove('is-dragging');
+      dragPointerId = null;
       isDraggingViewport = false;
-      setTimeout(() => { marqueeViewport.dataset.dragMoved = '0'; }, 40);
-      glidePausedHover = false;
-    });
+      setTimeout(() => { suppressClick = false; }, 120);   // only affects the click that belongs to this release
+    }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('blur', () => endDrag());
+
+    // Capture phase: runs before any card's click handler
+    marqueeViewport.addEventListener('click', e => {
+      if (!suppressClick) return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
 
     let resizeRaf = 0;
     window.addEventListener('resize', () => {
@@ -1258,16 +1313,29 @@
 
     function openModal(id, opener) {
       const item = projects.find(p => p.id === id);
-      if (!item || !item.ytId) return;
+      if (!item || !item.vimeoId) return;
       lastFocus = opener || document.activeElement;
 
       const isShort = item.category === 'short-form';
-      dialog.className = isShort
-        ? 'relative w-full max-w-[420px] aspect-[9/16] max-h-[88vh] bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none'
-        : 'relative w-full max-w-4xl aspect-video bg-black border border-white/10 rounded-2xl overflow-hidden shadow-[0_25px_70px_rgba(0,0,0,.8)] focus:outline-none';
+      // Size the box to the video's exact ratio (and the screen height) so the player has no side bars
+      dialog.style.aspectRatio = isShort ? '9 / 16' : '16 / 9';
+      dialog.style.width = isShort
+        ? 'min(26.25rem, 100%, calc(88dvh * 9 / 16))'
+        : 'min(56rem, 100%, calc(88dvh * 16 / 9))';
 
-      const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(item.ytId)}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1`;
-      playerHost.innerHTML = `<iframe src="${src}" title="${item.label}" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      const params = new URLSearchParams({
+        autoplay: '1',
+        title: '0',
+        byline: '0',
+        portrait: '0',
+        badge: '0',
+        autopause: '0',
+        dnt: '1'
+      });
+      if (item.vimeoHash) params.set('h', item.vimeoHash);
+
+      const src = `https://player.vimeo.com/video/${encodeURIComponent(item.vimeoId)}?${params.toString()}`;
+      playerHost.innerHTML = `<iframe src="${src}" title="${item.label}" referrerpolicy="strict-origin-when-cross-origin" class="absolute border-0" style="inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);color-scheme:normal" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" allowfullscreen></iframe>`;
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
