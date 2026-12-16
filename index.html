@@ -494,6 +494,9 @@
       border-radius: 1.25rem;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
       -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
       mask-image: linear-gradient(90deg, transparent 0%, #000 1.5%, #000 98.5%, transparent 100%);
     }
@@ -1394,12 +1397,55 @@
         pos: 0,
         width: 0,
         paused: false,
+        userHold: false,
         active: false,
         remeasure() { this.width = measureLoop(this.track, this.itemSelector); }
       };
       viewport?.addEventListener('mouseenter', () => { state.paused = true; });
       viewport?.addEventListener('mouseleave', () => { state.paused = false; });
       return state;
+    }
+
+    // Native touch / trackpad scrolling: pause the auto-scroll while the user is
+    // swiping (and during momentum), then resume smoothly from where they stopped.
+    function enableUserScroll(m, resumeDelay = 1800) {
+      const vp = m.viewport;
+      if (!vp) return;
+      let timer = 0, touching = false;
+
+      const hold = () => { m.userHold = true; clearTimeout(timer); };
+      const release = (delay = resumeDelay) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { m.pos = vp.scrollLeft; m.userHold = false; }, delay);
+      };
+      // The track is two identical copies, so jumping by one loop width is invisible.
+      // Re-centre so the user can swipe in both directions without hitting an edge.
+      const recenter = () => {
+        if (m.width <= 0) m.remeasure();
+        const w = m.width, vw = vp.clientWidth;
+        if (w < vw * 2) return;
+        const sl = vp.scrollLeft;
+        const next = vw + (((sl - vw) % w) + w) % w;
+        if (Math.abs(next - sl) > 0.5) vp.scrollLeft = next;
+      };
+
+      vp.addEventListener('touchstart', () => {
+        touching = true;
+        hold();
+        recenter();
+        m.pos = vp.scrollLeft;
+      }, { passive: true });
+      const endTouch = () => { touching = false; release(); };
+      vp.addEventListener('touchend', endTouch, { passive: true });
+      vp.addEventListener('touchcancel', endTouch, { passive: true });
+      // Keep holding while momentum scrolling is still firing scroll events
+      vp.addEventListener('scroll', () => { if (m.userHold && !touching) release(1200); }, { passive: true });
+      // Horizontal trackpad / shift+wheel
+      vp.addEventListener('wheel', e => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        hold();
+        release(1200);
+      }, { passive: true });
     }
 
     const heroClientsM = createMarquee({ viewport: $('#heroClientsViewport'), track: $('#heroClientsTrack'), itemSelector: '.client-badge[data-orig="1"]', speed: 20 });
@@ -1477,6 +1523,7 @@
     reviewsM.viewport?.addEventListener('focusin', () => { reviewsM.paused = true; });
     reviewsM.viewport?.addEventListener('focusout', () => { reviewsM.paused = false; });
     reviewsM.viewport?.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return; // touch uses native scrolling (see enableUserScroll)
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDraggingReviews = true;
       revDragX = e.clientX;
@@ -1488,11 +1535,13 @@
       reviewsM.viewport.scrollLeft = revDragScroll - (e.clientX - revDragX);
       reviewsM.pos = reviewsM.viewport.scrollLeft;
     });
-    window.addEventListener('pointerup', () => {
+    const endReviewsDrag = () => {
       if (!isDraggingReviews) return;
       isDraggingReviews = false;
       reviewsM.paused = false;
-    });
+    };
+    window.addEventListener('pointerup', endReviewsDrag);
+    window.addEventListener('pointercancel', endReviewsDrag);
 
     // ---- Video Showcase ----
     const rawProjects = [
@@ -1811,7 +1860,7 @@
     function tickMarquee(m, dt, blocked) {
       if (!m.active || !m.viewport) return;
       if (m.width <= 0) m.remeasure();
-      if (m.width > 0 && !m.paused && !blocked && !reduceMotion && !isModalOpen()) {
+      if (m.width > 0 && !m.paused && !m.userHold && !blocked && !reduceMotion && !isModalOpen()) {
         let next = m.pos + m.speed * dt;
         if (next >= m.width) next -= m.width;
         m.viewport.scrollLeft = next;
@@ -1945,6 +1994,8 @@
     }
     window.addEventListener('scroll', updateActiveNav, { passive: true });
     updateActiveNav();
+
+    [heroClientsM, reviewsM, workM].forEach(m => enableUserScroll(m));
 
     syncHeroLedVideo();
     renderReviews();
