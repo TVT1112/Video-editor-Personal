@@ -135,7 +135,6 @@
       --ruler-tick-minor: rgba(10,10,10,.12);
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; scrollbar-width: none; -ms-overflow-style: none; }
     html::-webkit-scrollbar { display: none; }
 
@@ -146,7 +145,7 @@
       font-size: 13.5px;
       line-height: 1.68;
       -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
+      overflow-x: hidden;
       transition: background-color 0.35s ease, color 0.35s ease;
     }
 
@@ -167,7 +166,7 @@
     .wrap-wide { max-width: 74rem; }
     @media (min-width: 640px) { .wrap, .wrap-wide { padding-inline: 2rem; } }
 
-    .unified-top-canvas { position: relative; overflow-x: clip; background-image: var(--canvas-glow); background-repeat: no-repeat; }
+    .unified-top-canvas { position: relative; overflow: hidden; background-image: var(--canvas-glow); background-repeat: no-repeat; }
     .page-section { position: relative; padding-block: clamp(3.5rem, 6.5vw, 6.25rem); scroll-margin-top: 4.5rem; }
     .page-section--alt { background: var(--bg-band-alt); }
 
@@ -444,16 +443,13 @@
     .hero-clients-viewport, .marquee-viewport, .reviews-viewport {
       position: relative;
       width: 100%;
-      max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      touch-action: pan-x pinch-zoom;
-      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
     .marquee-viewport {
-      min-height: clamp(220px, 52vw, 489px);
+      min-height: clamp(270px, 64vw, 489px);
     }
     @media (min-width: 640px) {
       .marquee-viewport {
@@ -524,27 +520,28 @@
       transition: all .25s ease;
     }
     .card:hover { border-color: rgba(52, 211, 153, 0.65); box-shadow: 0 12px 28px -8px rgba(52, 211, 153, 0.22); }
-    .card-long { width: clamp(270px, 74vw, 560px); }
+    .card-long { width: clamp(290px, 78vw, 560px); }
     @media (min-width: 640px) { .card-long { width: clamp(320px, 44vw, 560px); } }
-    .card-short { width: clamp(175px, 44vw, 275px); }
+    .card-short { width: clamp(185px, 46vw, 275px); }
     @media (min-width: 640px) { .card-short { width: clamp(190px, 22vw, 275px); } }
 
-    .calendly-embed-shell {
+    .calendly-inline-widget {
+      min-width: 280px;
+      min-height: 600px;
+      height: 680px;
       width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-      background: #FFFFFF;
     }
-    .calendly-embed-frame {
-      display: block;
+    .calendly-inline-widget iframe {
       width: 100%;
-      min-width: 100%;
-      height: 660px;
+      height: 100%;
+      min-height: 600px;
       border: 0;
-      background: #FFFFFF;
+      display: block;
     }
     @media (min-width: 640px) {
-      .calendly-embed-frame {
+      .calendly-inline-widget,
+      .calendly-inline-widget iframe {
+        min-height: 640px;
         height: 700px;
       }
     }
@@ -1012,8 +1009,10 @@
             </div>
           </div>
 
-          <div id="calendlyEmbedShell" class="calendly-embed-shell">
-            <iframe id="calendlyFrame" class="calendly-embed-frame" title="Schedule strategy call with Tuan" loading="lazy" allow="camera; microphone; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div class="bg-white relative">
+            <div class="calendly-inline-widget">
+              <div id="calendlyPlaceholder" class="h-full grid place-items-center text-[12.5px] text-slate-600">Loading scheduler…</div>
+            </div>
           </div>
 
           <div class="px-4 sm:px-6 py-2.5 border-t hair flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-t-subtle">
@@ -1153,7 +1152,7 @@
 
   <script>
     const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xvkaeqzg';
-    const CALENDLY_BASE_URL = 'https://calendly.com/thait7202/30min';
+    const CALENDLY_URL = 'https://calendly.com/thait7202/30min?hide_gdpr_banner=1&hide_event_type_details=1';
     const THUMB_DIR = 'Thumbnails';
     const IMG_EXTS = ['png', 'jpeg', 'webp'];
 
@@ -1186,36 +1185,110 @@
     }
 
     // ---- Calendly ----
-    function getCalendlyUrl() {
-      const host = location.hostname || 'localhost';
-      const params = new URLSearchParams({
-        embed_domain: host,
-        embed_type: 'Inline',
-        hide_gdpr_banner: '1',
-        hide_event_type_details: '1'
-      });
-      return `${CALENDLY_BASE_URL}?${params.toString()}`;
+    let calendlyPromise = null;
+    let calendlyMounted = false;
+
+    function renderCalendlyIframeFallback(host) {
+      host.replaceChildren();
+      const iframe = document.createElement('iframe');
+      iframe.src = CALENDLY_URL;
+      iframe.title = 'Schedule strategy call with Tuan';
+      iframe.loading = 'eager';
+      iframe.allow = 'camera; microphone; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      host.appendChild(iframe);
+      calendlyMounted = true;
     }
 
-    function mountCalendly({ force = false } = {}) {
-      const frame = $('#calendlyFrame');
-      if (!frame) return Promise.resolve();
-      const targetUrl = getCalendlyUrl();
-      if (force || !frame.getAttribute('src')) {
-        frame.setAttribute('src', 'about:blank');
-        return new Promise(resolve => {
-          requestAnimationFrame(() => {
-            frame.setAttribute('src', targetUrl);
-            resolve();
-          });
-        });
+    function loadCalendly(timeoutMs = 4500) {
+      if (window.Calendly?.initInlineWidget) {
+        return Promise.resolve(window.Calendly);
       }
-      return Promise.resolve();
+      if (calendlyPromise) return calendlyPromise;
+
+      calendlyPromise = new Promise((resolve, reject) => {
+        if (!document.querySelector('link[href*="assets.calendly.com/assets/external/widget.css"]')) {
+          const css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = 'https://assets.calendly.com/assets/external/widget.css';
+          document.head.appendChild(css);
+        }
+
+        const existingScript = document.querySelector('script[src*="assets.calendly.com/assets/external/widget.js"]');
+        const script = existingScript || document.createElement('script');
+        let settled = false;
+
+        const finishResolve = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (window.Calendly?.initInlineWidget) {
+            resolve(window.Calendly);
+          } else {
+            calendlyPromise = null;
+            reject(new Error('Calendly SDK loaded without initInlineWidget'));
+          }
+        };
+
+        const finishReject = (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          calendlyPromise = null;
+          reject(err);
+        };
+
+        const timer = setTimeout(() => {
+          if (window.Calendly?.initInlineWidget) {
+            finishResolve();
+          } else {
+            finishReject(new Error('Calendly SDK timeout'));
+          }
+        }, timeoutMs);
+
+        script.addEventListener('load', () => {
+          setTimeout(finishResolve, 120);
+        }, { once: true });
+
+        script.addEventListener('error', () => {
+          finishReject(new Error('Calendly script network/blocker error'));
+        }, { once: true });
+
+        if (!existingScript) {
+          script.src = 'https://assets.calendly.com/assets/external/widget.js';
+          script.async = true;
+          document.head.appendChild(script);
+        } else if (window.Calendly?.initInlineWidget) {
+          finishResolve();
+        }
+      });
+
+      return calendlyPromise;
+    }
+
+    async function mountCalendly({ force = false } = {}) {
+      const host = $('.calendly-inline-widget');
+      if (!host) throw new Error('Calendly container missing');
+      if (calendlyMounted && !force && host.querySelector('iframe')) return;
+
+      try {
+        const Calendly = await loadCalendly();
+        host.replaceChildren();
+        Calendly.initInlineWidget({
+          url: CALENDLY_URL,
+          parentElement: host
+        });
+        calendlyMounted = true;
+      } catch {
+        renderCalendlyIframeFallback(host);
+      }
     }
 
     function openCalendlyPopup(e) {
       e?.preventDefault();
-      window.open(CALENDLY_BASE_URL, '_blank', 'noopener,noreferrer');
+      loadCalendly(2500)
+        .then(Calendly => Calendly.initPopupWidget({ url: CALENDLY_URL }))
+        .catch(() => window.open(CALENDLY_URL, '_blank', 'noopener'));
       return false;
     }
 
@@ -1306,68 +1379,33 @@
       return `<img src="${base}.jpg" data-avatar-base="${base}" data-fallback-url="${fallback}" alt="${alt}" class="${cls}" ${load} />`;
     }
 
-    function measureLoop(track) {
+    function measureLoop(track, selector) {
       if (!track) return 0;
-      const total = track.scrollWidth;
-      return total > 0 ? total / 2 : 0;
+      const gap = parseFloat(getComputedStyle(track).gap) || 0;
+      return $$(selector, track).reduce((sum, el) => sum + el.getBoundingClientRect().width + gap, 0);
     }
 
-    function createMarquee({ viewport, track, speed }) {
+    function createMarquee({ viewport, track, itemSelector, speed }) {
       const state = {
         viewport,
         track,
+        itemSelector,
         speed,
         pos: 0,
         width: 0,
         paused: false,
-        touching: false,
-        resumeTimer: 0,
         active: false,
-        remeasure() { this.width = measureLoop(this.track); },
-        holdTouch() {
-          clearTimeout(this.resumeTimer);
-          this.touching = true;
-          this.paused = true;
-          this.pos = this.viewport ? this.viewport.scrollLeft : this.pos;
-        },
-        releaseTouch(delay = 350) {
-          this.touching = false;
-          this.pos = this.viewport ? this.viewport.scrollLeft : this.pos;
-          clearTimeout(this.resumeTimer);
-          this.resumeTimer = setTimeout(() => {
-            if (!this.touching) {
-              this.pos = this.viewport ? this.viewport.scrollLeft : this.pos;
-              this.paused = false;
-            }
-          }, delay);
-        }
+        remeasure() { this.width = measureLoop(this.track, this.itemSelector); }
       };
-
       viewport?.addEventListener('mouseenter', () => { state.paused = true; });
-      viewport?.addEventListener('mouseleave', () => { if (!state.touching) state.paused = false; });
-      viewport?.addEventListener('touchstart', () => state.holdTouch(), { passive: true });
-      viewport?.addEventListener('touchmove', () => state.holdTouch(), { passive: true });
-      viewport?.addEventListener('touchend', () => state.releaseTouch(450), { passive: true });
-      viewport?.addEventListener('touchcancel', () => state.releaseTouch(450), { passive: true });
-      viewport?.addEventListener('scroll', () => {
-        if (!viewport) return;
-        state.pos = viewport.scrollLeft;
-        if (state.touching) {
-          clearTimeout(state.resumeTimer);
-          state.resumeTimer = setTimeout(() => {
-            if (!state.touching) {
-              state.pos = viewport.scrollLeft;
-              state.paused = false;
-            }
-          }, 450);
-        }
-      }, { passive: true });
-
+      viewport?.addEventListener('mouseleave', () => { state.paused = false; });
       return state;
     }
 
-    const heroClientsM = createMarquee({ viewport: $('#heroClientsViewport'), track: $('#heroClientsTrack'), speed: 20 });
+    const heroClientsM = createMarquee({ viewport: $('#heroClientsViewport'), track: $('#heroClientsTrack'), itemSelector: '.client-badge[data-orig="1"]', speed: 20 });
     heroClientsM.active = true;
+    heroClientsM.viewport?.addEventListener('touchstart', () => { heroClientsM.paused = true; }, { passive: true });
+    heroClientsM.viewport?.addEventListener('touchend', () => { heroClientsM.paused = false; }, { passive: true });
 
     (function renderHeroClientBadges() {
       if (!heroClientsM.track) return;
@@ -1387,7 +1425,7 @@
       requestAnimationFrame(() => heroClientsM.remeasure());
     })();
 
-    const reviewsM = createMarquee({ viewport: $('#reviewsViewport'), track: $('#reviewsTrack'), speed: 18 });
+    const reviewsM = createMarquee({ viewport: $('#reviewsViewport'), track: $('#reviewsTrack'), itemSelector: '.review-card[data-orig="1"]', speed: 18 });
     let isDraggingReviews = false, revDragX = 0, revDragScroll = 0;
 
     function renderStarRow() {
@@ -1437,21 +1475,21 @@
     }
 
     reviewsM.viewport?.addEventListener('focusin', () => { reviewsM.paused = true; });
-    reviewsM.viewport?.addEventListener('focusout', () => { if (!reviewsM.touching) reviewsM.paused = false; });
+    reviewsM.viewport?.addEventListener('focusout', () => { reviewsM.paused = false; });
     reviewsM.viewport?.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDraggingReviews = true;
       revDragX = e.clientX;
       revDragScroll = reviewsM.viewport.scrollLeft;
       reviewsM.paused = true;
     });
     window.addEventListener('pointermove', e => {
-      if (!isDraggingReviews || e.pointerType !== 'mouse') return;
+      if (!isDraggingReviews) return;
       reviewsM.viewport.scrollLeft = revDragScroll - (e.clientX - revDragX);
       reviewsM.pos = reviewsM.viewport.scrollLeft;
     });
-    window.addEventListener('pointerup', e => {
-      if (!isDraggingReviews || e.pointerType !== 'mouse') return;
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingReviews) return;
       isDraggingReviews = false;
       reviewsM.paused = false;
     });
@@ -1524,7 +1562,7 @@
       return proj.thumbReady;
     }
 
-    const workM = createMarquee({ viewport: $('#marqueeViewport'), track: $('#marqueeTrack'), speed: 22 });
+    const workM = createMarquee({ viewport: $('#marqueeViewport'), track: $('#marqueeTrack'), itemSelector: '.card[data-orig="1"]', speed: 22 });
     let isDraggingWork = false;
 
     function buildCardElement(proj, isShort, isClone = false) {
@@ -1544,14 +1582,8 @@
 
       const thumbImg = $('img', card);
       projectThumb(proj).then(url => {
-        thumbImg.onload = () => {
-          thumbImg.classList.add('is-ready');
-          workM.remeasure();
-        };
-        thumbImg.onerror = () => {
-          thumbImg.onerror = null;
-          thumbImg.src = proj.thumbFallback;
-        };
+        thumbImg.onload = () => thumbImg.classList.add('is-ready');
+        thumbImg.onerror = () => { thumbImg.onerror = null; thumbImg.src = proj.thumbFallback; };
         thumbImg.src = url;
       });
 
@@ -1586,13 +1618,13 @@
     }
 
     workM.viewport?.addEventListener('focusin', () => { workM.paused = true; });
-    workM.viewport?.addEventListener('focusout', () => { if (!workM.touching) workM.paused = false; });
+    workM.viewport?.addEventListener('focusout', () => { workM.paused = false; });
 
     const CLICK_MAX_TRAVEL = 5, CLICK_MAX_HOLD = 300;
     let dragPointerId = null, dragStartX = 0, dragStartScrollLeft = 0, dragTravel = 0, dragLastX = 0, dragDownAt = 0, suppressClick = false;
 
     workM.viewport?.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (e.pointerType === 'touch' || e.button !== 0) return;
       dragPointerId = e.pointerId;
       isDraggingWork = true;
       dragStartX = dragLastX = e.clientX;
@@ -1603,7 +1635,7 @@
     });
 
     window.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'mouse' || e.pointerId !== dragPointerId) return;
+      if (e.pointerId !== dragPointerId) return;
       dragTravel += Math.abs(e.clientX - dragLastX);
       dragLastX = e.clientX;
       if (dragTravel <= CLICK_MAX_TRAVEL) return;
@@ -1622,7 +1654,7 @@
 
     function endDrag(e) {
       if (dragPointerId === null) return;
-      if (e?.pointerType === 'mouse' && e?.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+      if (e?.pointerId !== undefined && e.pointerId !== dragPointerId) return;
       const quickClick = e?.type === 'pointerup' && dragTravel <= CLICK_MAX_TRAVEL && performance.now() - dragDownAt <= CLICK_MAX_HOLD;
       suppressClick = !quickClick;
       if (workM.viewport.hasPointerCapture(dragPointerId)) workM.viewport.releasePointerCapture(dragPointerId);
@@ -1770,8 +1802,8 @@
       for (const en of entries) {
         if (en.target === heroSectionEl) { heroOn = en.isIntersecting; syncHeroLedVideo(); }
         else if (en.target === heroClientsM.viewport) heroClientsM.active = en.isIntersecting;
-        else if (en.target === workM.viewport) { workM.active = en.isIntersecting; if (en.isIntersecting) workM.remeasure(); }
-        else if (en.target === reviewsM.viewport) { reviewsM.active = en.isIntersecting; if (en.isIntersecting) reviewsM.remeasure(); }
+        else if (en.target === workM.viewport) { workM.active = en.isIntersecting; if (en.isIntersecting && !workM.width) workM.remeasure(); }
+        else if (en.target === reviewsM.viewport) { reviewsM.active = en.isIntersecting; if (en.isIntersecting && !reviewsM.width) reviewsM.remeasure(); }
       }
     });
     [heroSectionEl, heroClientsM.viewport, workM.viewport, reviewsM.viewport].forEach(el => el && stripIO.observe(el));
@@ -1779,8 +1811,8 @@
     function tickMarquee(m, dt, blocked) {
       if (!m.active || !m.viewport) return;
       if (m.width <= 0) m.remeasure();
-      if (m.width > 0 && !m.paused && !m.touching && !blocked && !reduceMotion && !isModalOpen()) {
-        let next = m.viewport.scrollLeft + m.speed * dt;
+      if (m.width > 0 && !m.paused && !blocked && !reduceMotion && !isModalOpen()) {
+        let next = m.pos + m.speed * dt;
         if (next >= m.width) next -= m.width;
         m.viewport.scrollLeft = next;
         m.pos = next;
@@ -1823,16 +1855,16 @@
     // ---- Contact, Form & FAQ ----
     let resetAngle = 0;
     $('#calendlyResetBtn')?.addEventListener('click', () => {
-      const shell = $('#calendlyEmbedShell');
+      const host = $('.calendly-inline-widget');
       resetAngle -= 360;
       const icon = $('#calendlyResetIcon');
       if (icon) icon.style.transform = `rotate(${resetAngle}deg)`;
-      if (!shell) return;
+      if (!host) return;
 
-      shell.style.transition = 'opacity .25s ease';
-      shell.style.opacity = '.35';
+      host.style.transition = 'opacity .25s ease';
+      host.style.opacity = '.35';
       mountCalendly({ force: true }).then(() => {
-        shell.style.opacity = '';
+        host.style.opacity = '';
         showToast('Scheduler reset. Pick a date and time again.');
         requestAnimationFrame(measurePage);
       });
