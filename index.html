@@ -1406,8 +1406,6 @@
       return state;
     }
 
-    // Native touch / trackpad scrolling: pause the auto-scroll while the user is
-    // swiping (and during momentum), then resume smoothly from where they stopped.
     function enableUserScroll(m, resumeDelay = 1800) {
       const vp = m.viewport;
       if (!vp) return;
@@ -1418,8 +1416,6 @@
         clearTimeout(timer);
         timer = setTimeout(() => { m.pos = vp.scrollLeft; m.userHold = false; }, delay);
       };
-      // The track is two identical copies, so jumping by one loop width is invisible.
-      // Re-centre so the user can swipe in both directions without hitting an edge.
       const recenter = () => {
         if (m.width <= 0) m.remeasure();
         const w = m.width, vw = vp.clientWidth;
@@ -1438,9 +1434,7 @@
       const endTouch = () => { touching = false; release(); };
       vp.addEventListener('touchend', endTouch, { passive: true });
       vp.addEventListener('touchcancel', endTouch, { passive: true });
-      // Keep holding while momentum scrolling is still firing scroll events
       vp.addEventListener('scroll', () => { if (m.userHold && !touching) release(1200); }, { passive: true });
-      // Horizontal trackpad / shift+wheel
       vp.addEventListener('wheel', e => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         hold();
@@ -1523,7 +1517,7 @@
     reviewsM.viewport?.addEventListener('focusin', () => { reviewsM.paused = true; });
     reviewsM.viewport?.addEventListener('focusout', () => { reviewsM.paused = false; });
     reviewsM.viewport?.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') return; // touch uses native scrolling (see enableUserScroll)
+      if (e.pointerType === 'touch') return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       isDraggingReviews = true;
       revDragX = e.clientX;
@@ -1555,7 +1549,6 @@
       { id: 'long-08', url: 'https://vimeo.com/1252405145?fl=tl&fe=ec&share=copy', category: 'long-form', label: 'Long 08' },
       { id: 'long-09', url: 'https://vimeo.com/1253166121?fl=tl&fe=ec&share=copy', category: 'long-form', label: 'Long 09' },
       { id: 'long-10', url: 'https://vimeo.com/1254955986?fl=tl&fe=ec&share=copy', category: 'long-form', label: 'Long 10' },
-      { id: 'long-11', url: 'https://vimeo.com/1254955987?fl=tl&fe=ec&share=copy', category: 'long-form', label: 'Long 11' },
       { id: 'short-01', url: 'https://vimeo.com/1252405620?fl=tl&fe=ec&share=copy', category: 'short-form', label: 'Short 01' },
       { id: 'short-02', url: 'https://vimeo.com/1252405690?fl=tl&fe=ec&share=copy', category: 'short-form', label: 'Short 02' },
       { id: 'short-03', url: 'https://vimeo.com/1252405988?fl=ip&fe=ec&share=copy', category: 'short-form', label: 'Short 03' },
