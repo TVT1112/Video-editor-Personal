@@ -283,11 +283,70 @@
     }
     .gb-unified-card { overflow: hidden; transition: border-color .3s ease; }
     .gb-unified-card:hover { border-color: rgba(14, 165, 233, 0.28); }
+    .gb-modal-card {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-card);
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 24px 70px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(52, 211, 153, 0.14);
+    }
+    .gb-modal-card > .overflow-y-auto {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(145, 154, 166, 0.35) transparent;
+    }
     .gb-block { padding: 1.35rem; }
     @media (min-width: 640px) { .gb-block { padding: 1.5rem 1.75rem; } }
     .gb-block + .gb-block { border-top: 1px solid var(--border-hair); }
     .gb-perks-band { background: var(--gb-sub-band); }
     .gb-pricing-band { position: relative; background: var(--gb-pricing-glow); }
+
+    /* Hover-triggered "What is it?" button for GB-engine */
+    .gb-hover-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .gb-what-btn {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 7px);
+      transform: translate(-50%, 5px);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+      z-index: 25;
+    }
+    .gb-what-btn::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: rgba(52, 211, 153, 0.45);
+    }
+    .gb-hover-wrap:hover .gb-what-btn,
+    .gb-hover-wrap:focus-within .gb-what-btn,
+    .gb-hover-wrap.is-open .gb-what-btn {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0);
+    }
+    .gb-what-btn:hover {
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
 
     .step-card {
       position: relative;
@@ -616,7 +675,6 @@
           <a class="nl" href="#work">Selected Work</a>
           <a class="nl" href="#reviews">Reviews</a>
           <a class="nl" href="#workflow">Workflow</a>
-          <a class="nl" href="#deliverables">GB-engine</a>
           <a class="nl" href="#about">About</a>
           <a class="nl" href="#faq">FAQ</a>
           <a href="#contact" class="sm:ml-1.5 px-2.5 sm:px-3 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-t-emerald text-[11.5px] sm:text-[12px] font-medium hover:bg-emerald-500/20 transition-colors whitespace-nowrap">Get in touch</a>
@@ -792,133 +850,6 @@
       </div>
     </div>
 
-    <section class="page-section page-section--alt overflow-hidden" id="deliverables">
-      <div class="glow-blob w-[360px] h-[220px] bg-emerald-400/10 top-14 right-[14%]" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="max-w-3xl mx-auto">
-          <div class="mb-6 sm:mb-7">
-            <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-t-emerald mb-2">GB-engine</p>
-            <h2 class="h2">What you get every month</h2>
-            <p class="text-t-muted text-[13px] mt-2 max-w-xl leading-relaxed">Everything included in the GB-engine, structured for consistent monthly output and retention.</p>
-          </div>
-
-          <div class="gb-unified-card">
-            <div class="gb-block">
-              <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b hair">
-                <h3 class="text-[15.5px] sm:text-[16px] font-medium tracking-tight">1. Strategy &amp; Content Development</h3>
-                <span class="font-mono text-[10px] text-t-sky bg-sky-500/10 border border-sky-400/25 px-2.5 py-0.5 rounded-full shrink-0">Direction</span>
-              </div>
-              <ul class="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
-                  <div>
-                    <h4 class="font-sans text-[13px] font-medium">Trend-Driven Monthly Ideation &amp; Scripting Angles</h4>
-                    <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">We combine evergreen brand pillars with emerging niche trends to map out a full month of timely, high-converting video concepts—so you always stay relevant and never wonder what to film next.</p>
-                  </div>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
-                  <div>
-                    <h4 class="font-sans text-[13px] font-medium">Tailored Content Formats</h4>
-                    <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">From talking-head breakdowns to story-led reels, we establish repeatable visual and narrative formats built specifically for your audience.</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div class="gb-block">
-              <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b hair">
-                <h3 class="text-[15.5px] sm:text-[16px] font-medium tracking-tight">2. Post-Production &amp; Delivery</h3>
-                <span class="font-mono text-[10px] text-t-emerald bg-emerald-500/10 border border-emerald-400/25 px-2.5 py-0.5 rounded-full shrink-0">23 Videos / Mo</span>
-              </div>
-              <ul class="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
-                  <div>
-                    <div class="flex flex-wrap items-baseline gap-2">
-                      <h4 class="font-sans text-[13px] font-medium">20 Short-Form Reels</h4>
-                      <span class="font-mono text-[10px] text-t-subtle">9:16 Vertical</span>
-                    </div>
-                    <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">Scroll-stopping vertical videos optimized for Instagram Reels, YouTube Shorts, and TikTok, complete with dynamic captions, intentional SFX, and clean pacing.</p>
-                  </div>
-                </li>
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
-                  <div>
-                    <div class="flex flex-wrap items-baseline gap-2">
-                      <h4 class="font-sans text-[13px] font-medium">3 Long-Form Videos</h4>
-                      <span class="font-mono text-[10px] text-t-subtle">16:9 Narrative</span>
-                    </div>
-                    <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">Polished, narrative-focused videos designed to deepen viewer connection, showcase your expertise, and drive long-term organic discovery.</p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-
-            <div class="gb-block gb-perks-band">
-              <div class="grid sm:grid-cols-3 gap-4 sm:gap-6">
-                <div class="flex items-start gap-3">
-                  <span class="mt-0.5 w-6 h-6 rounded-full border border-sky-400/25 bg-sky-500/10 text-t-sky grid place-items-center shrink-0" aria-hidden="true">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-                  </span>
-                  <div>
-                    <h4 class="font-sans text-[13px] font-medium text-t-primary">48-Hour First Draft</h4>
-                    <p class="mt-0.5 text-[12px] text-t-muted leading-snug">Late first draft? That video is free</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="mt-0.5 w-6 h-6 rounded-full border border-emerald-400/25 bg-emerald-500/10 text-t-emerald grid place-items-center shrink-0" aria-hidden="true">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
-                  </span>
-                  <div>
-                    <h4 class="font-sans text-[13px] font-medium text-t-primary">Pre-Shoot Hook Audit</h4>
-                    <p class="mt-0.5 text-[12px] text-t-muted leading-snug">First 30s reviewed before filming</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="mt-0.5 w-6 h-6 rounded-full border border-sky-400/25 bg-sky-500/10 text-t-sky grid place-items-center shrink-0" aria-hidden="true">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9.5 12 1.7 1.7 3.3-3.4"/></svg>
-                  </span>
-                  <div>
-                    <h4 class="font-sans text-[13px] font-medium text-t-primary">Unlimited Revisions</h4>
-                    <p class="mt-0.5 text-[12px] text-t-muted leading-snug">Frame-accurate timestamped review</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="gb-block gb-pricing-band flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-t-emerald mb-1">Monthly Retainer · 23 Videos Total</p>
-                <h3 class="text-[16px] font-medium tracking-tight">Lock in your monthly GB-engine slot</h3>
-                <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed max-w-xl">
-                  GB-engine, month to month, cancel anytime.
-                </p>
-              </div>
-              <div class="sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 hair">
-                <div class="flex sm:justify-end items-baseline gap-2.5">
-                  <span class="font-mono text-[12px] text-t-subtle line-through">$4,500/month</span>
-                  <span class="font-display text-2xl sm:text-[26px] font-medium tracking-tight text-t-emerald">$1,135<span class="text-sm font-normal text-t-secondary">/month</span></span>
-                </div>
-                <p class="font-mono text-[10.5px] text-t-muted mt-1">Save $3,365/mo</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="wrap" aria-hidden="true">
-      <div class="seam-divider">
-        <div class="section-seam-subtle"></div>
-        <div class="seam-node">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-400/75"></span>
-          <span class="w-1 h-1 rounded-full bg-white/25"></span>
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400/75"></span>
-        </div>
-      </div>
-    </div>
-
     <section class="page-section overflow-hidden" id="about">
       <div class="glow-blob w-[340px] h-[220px] bg-sky-400/10 top-16 left-[14%]" aria-hidden="true"></div>
       <div class="wrap">
@@ -988,8 +919,8 @@
           </div>
         </div>
 
-        <div id="onboardingCalendarView" class="panel max-w-2xl mx-auto overflow-hidden">
-          <div class="px-4 sm:px-6 py-3 border-b hair flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div id="onboardingCalendarView" class="panel max-w-2xl mx-auto overflow-visible">
+          <div class="px-4 sm:px-6 py-3 border-b hair flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-t-[1rem]">
             <div class="flex items-center gap-2.5">
               <div class="relative shrink-0">
                 <img src="Image/avartar.jpg" width="36" height="36" loading="lazy" decoding="async"
@@ -1003,6 +934,12 @@
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-t-secondary">
+              <div class="gb-hover-wrap" data-gb-hover>
+                <button type="button" class="gb-trigger px-2.5 py-1 rounded-full border border-emerald-400/35 text-t-emerald bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors cursor-pointer">
+                  GB-engine
+                </button>
+                <button type="button" class="gb-what-btn" data-open-gb-modal>What is it?</button>
+              </div>
               <button type="button" id="calendlyResetBtn" title="Clear your selection and start over"
                 class="px-2.5 py-1 rounded-full border border-emerald-400/35 text-t-emerald bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors cursor-pointer inline-flex items-center gap-1">
                 <svg id="calendlyResetIcon" class="w-3 h-3 transition-transform duration-500" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.8-4.07"/><path d="M2.5 2.5v3h3"/></svg>
@@ -1018,7 +955,7 @@
             </div>
           </div>
 
-          <div class="px-4 sm:px-6 py-2.5 border-t hair flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-t-subtle">
+          <div class="px-4 sm:px-6 py-2.5 border-t hair flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-t-subtle rounded-b-[1rem]">
             <span>Real-time calendar sync · Instant Google Meet invite</span>
             <a href="https://calendly.com/thait7202/30min" target="_blank" rel="noopener noreferrer" class="hover:text-t-sky transition-colors">Open in new tab ↗</a>
           </div>
@@ -1039,7 +976,10 @@
             <div>
               <span class="block text-[12px] font-normal text-t-secondary mb-1.5">Video format</span>
               <div class="flex flex-wrap gap-2">
-                <button type="button" class="pill" data-group="format" aria-pressed="true">GB-engine</button>
+                <div class="gb-hover-wrap" data-gb-hover>
+                  <button type="button" class="pill" data-group="format" aria-pressed="true">GB-engine</button>
+                  <button type="button" class="gb-what-btn" data-open-gb-modal>What is it?</button>
+                </div>
                 <button type="button" class="pill" data-group="format" aria-pressed="false">Long Form Video</button>
                 <button type="button" class="pill" data-group="format" aria-pressed="false">Short Form Reels</button>
               </div>
@@ -1133,6 +1073,125 @@
       </div>
     </section>
   </main>
+
+  <!-- Centered GB-engine Modal (single unified card) -->
+  <div id="gbModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs items-center justify-center p-3 sm:p-6">
+    <div id="gbModalDialog" role="dialog" aria-modal="true" aria-labelledby="gbModalTitle" tabindex="-1"
+      class="gb-modal-card relative w-full max-w-2xl max-h-[86dvh] flex flex-col focus:outline-none">
+      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b hair bg-[var(--bg-surface-solid)] shrink-0">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-t-emerald">GB-engine</p>
+          <h3 id="gbModalTitle" class="text-[15.5px] sm:text-[17px] font-medium tracking-tight">What you get every month</h3>
+        </div>
+        <button type="button" id="gbModalClose"
+          class="w-8 h-8 rounded-full border hair bg-[var(--bg-elevated)] text-t-secondary hover:text-t-primary grid place-items-center transition-colors cursor-pointer text-xs shrink-0"
+          aria-label="Close GB-engine details">✕</button>
+      </div>
+
+      <div class="overflow-y-auto overscroll-contain">
+        <div class="gb-block">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b hair">
+            <h4 class="text-[15.5px] sm:text-[16px] font-medium tracking-tight">1. Strategy &amp; Content Development</h4>
+            <span class="font-mono text-[10px] text-t-sky bg-sky-500/10 border border-sky-400/25 px-2.5 py-0.5 rounded-full shrink-0">Direction</span>
+          </div>
+          <ul class="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
+              <div>
+                <h5 class="font-sans text-[13px] font-medium">Trend-Driven Monthly Ideation &amp; Scripting Angles</h5>
+                <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">We combine evergreen brand pillars with emerging niche trends to map out a full month of timely, high-converting video concepts—so you always stay relevant and never wonder what to film next.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" aria-hidden="true"></span>
+              <div>
+                <h5 class="font-sans text-[13px] font-medium">Tailored Content Formats</h5>
+                <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">From talking-head breakdowns to story-led reels, we establish repeatable visual and narrative formats built specifically for your audience.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="gb-block">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b hair">
+            <h4 class="text-[15.5px] sm:text-[16px] font-medium tracking-tight">2. Post-Production &amp; Delivery</h4>
+            <span class="font-mono text-[10px] text-t-emerald bg-emerald-500/10 border border-emerald-400/25 px-2.5 py-0.5 rounded-full shrink-0">23 Videos / Mo</span>
+          </div>
+          <ul class="mt-4 sm:mt-5 space-y-4 sm:space-y-5">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+              <div>
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <h5 class="font-sans text-[13px] font-medium">20 Short-Form Reels</h5>
+                  <span class="font-mono text-[10px] text-t-subtle">9:16 Vertical</span>
+                </div>
+                <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">Scroll-stopping vertical videos optimized for Instagram Reels, YouTube Shorts, and TikTok, complete with dynamic captions, intentional SFX, and clean pacing.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+              <div>
+                <div class="flex flex-wrap items-baseline gap-2">
+                  <h5 class="font-sans text-[13px] font-medium">3 Long-Form Videos</h5>
+                  <span class="font-mono text-[10px] text-t-subtle">16:9 Narrative</span>
+                </div>
+                <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed">Polished, narrative-focused videos designed to deepen viewer connection, showcase your expertise, and drive long-term organic discovery.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="gb-block gb-perks-band">
+          <div class="grid sm:grid-cols-3 gap-4 sm:gap-6">
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-6 h-6 rounded-full border border-sky-400/25 bg-sky-500/10 text-t-sky grid place-items-center shrink-0" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </span>
+              <div>
+                <h5 class="font-sans text-[13px] font-medium text-t-primary">48-Hour First Draft</h5>
+                <p class="mt-0.5 text-[12px] text-t-muted leading-snug">Late first draft? That video is free</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-6 h-6 rounded-full border border-emerald-400/25 bg-emerald-500/10 text-t-emerald grid place-items-center shrink-0" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <h5 class="font-sans text-[13px] font-medium text-t-primary">Pre-Shoot Hook Audit</h5>
+                <p class="mt-0.5 text-[12px] text-t-muted leading-snug">First 30s reviewed before filming</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="mt-0.5 w-6 h-6 rounded-full border border-sky-400/25 bg-sky-500/10 text-t-sky grid place-items-center shrink-0" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9.5 12 1.7 1.7 3.3-3.4"/></svg>
+              </span>
+              <div>
+                <h5 class="font-sans text-[13px] font-medium text-t-primary">Unlimited Revisions</h5>
+                <p class="mt-0.5 text-[12px] text-t-muted leading-snug">Frame-accurate timestamped review</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gb-block gb-pricing-band flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-t-emerald mb-1">Monthly Retainer · 23 Videos Total</p>
+            <h4 class="text-[16px] font-medium tracking-tight">Lock in your monthly GB-engine slot</h4>
+            <p class="mt-1 text-[12.5px] text-t-muted leading-relaxed max-w-xl">
+              GB-engine, month to month, cancel anytime.
+            </p>
+          </div>
+          <div class="sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 hair">
+            <div class="flex sm:justify-end items-baseline gap-2.5">
+              <span class="font-mono text-[12px] text-t-subtle line-through">$4,500/month</span>
+              <span class="font-display text-2xl sm:text-[26px] font-medium tracking-tight text-t-emerald">$1,135<span class="text-sm font-normal text-t-secondary">/month</span></span>
+            </div>
+            <p class="font-mono text-[10.5px] text-t-muted mt-1">Save $3,365/mo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="videoModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs items-center justify-center p-3 sm:p-6">
     <div id="modalDialog" role="dialog" aria-modal="true" aria-label="Video player" tabindex="-1"
@@ -1720,6 +1779,60 @@
       renderCards(btn.dataset.filter);
     }));
 
+    // ---- GB-engine Centered Modal ----
+    const gbModal = $('#gbModal');
+    const gbModalDialog = $('#gbModalDialog');
+    const gbModalScroll = $('.overflow-y-auto', gbModalDialog);
+    let gbLastFocus = null;
+    const isGbModalOpen = () => !gbModal.classList.contains('hidden');
+
+    function openGbModal(opener) {
+      gbLastFocus = opener || document.activeElement;
+      $$('[data-gb-hover]').forEach(w => w.classList.remove('is-open'));
+      gbModal.classList.remove('hidden');
+      gbModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (gbModalScroll) gbModalScroll.scrollTop = 0;
+      gbModalDialog.focus();
+    }
+
+    function closeGbModal() {
+      if (!isGbModalOpen()) return;
+      gbModal.classList.add('hidden');
+      gbModal.classList.remove('flex');
+      document.body.style.overflow = '';
+      gbLastFocus?.focus?.();
+    }
+
+    $$('[data-open-gb-modal]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        openGbModal(btn);
+      });
+    });
+
+    // Touch fallback so tapping GB-engine on mobile reveals "What is it?"
+    $$('[data-gb-hover] .gb-trigger, [data-gb-hover] .pill').forEach(btn => {
+      btn.addEventListener('touchstart', () => {
+        const wrap = btn.closest('[data-gb-hover]');
+        if (!wrap) return;
+        if (!wrap.classList.contains('is-open')) {
+          $$('[data-gb-hover]').forEach(w => { if (w !== wrap) w.classList.remove('is-open'); });
+          wrap.classList.add('is-open');
+        }
+      }, { passive: true });
+    });
+
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-gb-hover]')) {
+        $$('[data-gb-hover]').forEach(w => w.classList.remove('is-open'));
+      }
+    });
+
+    $('#gbModalClose')?.addEventListener('click', closeGbModal);
+    gbModal?.addEventListener('click', e => { if (e.target === gbModal) closeGbModal(); });
+
     // ---- Video Modal ----
     const modal = $('#videoModal');
     const dialog = $('#modalDialog');
@@ -1808,6 +1921,10 @@
     modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
 
     document.addEventListener('keydown', e => {
+      if (isGbModalOpen()) {
+        if (e.key === 'Escape') { e.preventDefault(); closeGbModal(); }
+        return;
+      }
       if (!isModalOpen()) return;
       if (e.key === 'Escape') return closeModal();
       if (e.key === 'Tab') {
@@ -1853,7 +1970,7 @@
     function tickMarquee(m, dt, blocked) {
       if (!m.active || !m.viewport) return;
       if (m.width <= 0) m.remeasure();
-      if (m.width > 0 && !m.paused && !m.userHold && !blocked && !reduceMotion && !isModalOpen()) {
+      if (m.width > 0 && !m.paused && !m.userHold && !blocked && !reduceMotion && !isModalOpen() && !isGbModalOpen()) {
         let next = m.pos + m.speed * dt;
         if (next >= m.width) next -= m.width;
         m.viewport.scrollLeft = next;
